@@ -3,12 +3,38 @@
 Keeps WooCommerce products in step with the Bitrix24 catalogue by reading the
 Supabase product mirror — the same source the Flutter app uses.
 
+## Publishing
+
+By default **nothing publishes itself** — see the rule below.
+
+There is one opt-in exception: **Publish automatically → "Publish products that
+have a picture"** on the settings page. With it on, any imported product that
+has a picture goes live at the next sync; products with no picture stay drafts.
+
+- **The picture is the whole condition**, and it is checked *after* the image is
+  actually attached in WordPress — not merely because the catalogue has one. A
+  product whose image download fails stays a draft rather than going live as an
+  empty grey card.
+- **Your decisions still win.** The plugin records the status it last set. If
+  the current status differs, a human changed it, and the plugin never touches
+  that product's status again. Unpublish something by hand and it stays
+  unpublished through every future sync.
+- **Out of stock goes back to draft.** A product whose stock reaches zero is
+  taken off the shop, and goes live again by itself when stock returns. A
+  product with *no* stock figure at all (services, and anything the warehouse
+  does not count) is left alone — "not counted" is not "sold out".
+- **Turning the setting back off does not hide anything.** It only stops new
+  products going live, and stops sold-out ones being taken down. Unpublishing
+  is always yours to do.
+- Requires **Import product images** to be on.
+
 ## The rule that matters
 
-**Nothing publishes itself.**
+**Nothing publishes itself, unless you switch that on above.**
 
 - A product the sync has never seen before is created as a **draft**. It is not
-  visible on the site and cannot be bought.
+  visible on the site and cannot be bought. (With auto-publish on, one that has
+  a picture is published immediately after that picture lands.)
 - Once a product exists, the sync **never touches its status again**. Publish it
   and it stays published; leave it drafted and it stays drafted. Later runs only
   refresh the name, price, category and image.
@@ -16,6 +42,23 @@ Supabase product mirror — the same source the Flutter app uses.
   (or trashed, or left alone — your choice in settings).
 
 There is no "publish everything automatically" option, on purpose.
+
+## Stock
+
+WooCommerce carries real stock from Bitrix, counted across **all** warehouses.
+
+- a number — that many in stock
+- **0** — sold out: WooCommerce refuses the sale, and with auto-publish on the
+  product is taken back to draft
+- no figure — not a counted catalogue product (services, and about a hundred
+  products Bitrix holds no catalogue record for). WooCommerce leaves these
+  unlimited, which is right for a service and honest for a product nobody counts.
+
+**The figures are up to a day old.** Stock movements in Bitrix are documents
+and do not notify this system, so WooCommerce stock refreshes on the sync, not
+on the sale. The Nuxt site re-checks stock live against Bitrix at checkout;
+WooCommerce has no such check, so a WooCommerce order placed against a stale
+figure can still oversell.
 
 ## Install
 
@@ -60,7 +103,9 @@ Two of those gaps are upstream, not plugin bugs:
 
 ## How it runs
 
-- Hourly via WP-Cron, if "Run automatically" is on.
+- **At 6am and 6pm**, site time, if "Run automatically" is on. The settings page
+  shows when the next run is due. WP-Cron only fires when somebody visits the
+  site, so those are the earliest times a run happens, not guaranteed ones.
 - Products are processed in chained batches (40 by default) through Action
   Scheduler, which WooCommerce already bundles. Lower the batch size if your host
   times out.

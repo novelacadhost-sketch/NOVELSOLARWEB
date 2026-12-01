@@ -43,12 +43,14 @@ class NSBS_CLI {
 		$state = $sync->state();
 
 		WP_CLI::success( sprintf(
-			'%d created, %d updated, %d unchanged, %d skipped, %d images, %d retired.',
+			'%d created, %d updated, %d unchanged, %d skipped, %d images, %d published, %d unpublished, %d retired.',
 			$state['created'] ?? 0,
 			$state['updated'] ?? 0,
 			$state['unchanged'] ?? 0,
 			$state['skipped'] ?? 0,
 			$state['images'] ?? 0,
+			$state['published'] ?? 0,
+			$state['unpublished'] ?? 0,
 			$state['removed'] ?? 0
 		) );
 

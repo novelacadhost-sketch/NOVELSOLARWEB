@@ -27,6 +27,10 @@ class NSBS_Settings {
 			// the shop owner chooses what appears, rather than 1000+ bare price
 			// rows going live the moment the plugin is switched on.
 			'new_status'       => 'draft',   // draft | pending
+			// Off by default. Switching it on puts every imported product that
+			// has a picture in front of customers on the next sync, which is a
+			// visible change to a live shop and should be a deliberate click.
+			'auto_publish'     => 'no',
 			'zero_price'       => 'skip',    // skip | import
 			'on_removed'       => 'draft',   // draft | trash | leave
 			'skip_services'    => 'yes',
@@ -84,7 +88,7 @@ class NSBS_Settings {
 		// run half-applied; below 5 the chain takes longer than the cron window.
 		$clean['batch_size'] = max( 5, min( 100, $batch ?: $defaults['batch_size'] ) );
 
-		foreach ( array( 'import_images', 'set_sku', 'skip_services', 'enabled' ) as $flag ) {
+		foreach ( array( 'import_images', 'set_sku', 'skip_services', 'enabled', 'auto_publish' ) as $flag ) {
 			$clean[ $flag ] = ! empty( $input[ $flag ] ) ? 'yes' : 'no';
 		}
 

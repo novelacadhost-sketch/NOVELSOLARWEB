@@ -14,6 +14,8 @@ defined( 'ABSPATH' ) || exit;
 class NSBS_Sync {
 
 	const CRON_HOOK   = 'nsbs_cron_sync';
+	/** Twelve hours, anchored to 06:00 local by next_run_timestamp(). */
+	const CRON_SCHEDULE = 'nsbs_twice_daily';
 	const BATCH_HOOK  = 'nsbs_sync_batch';
 	const FINISH_HOOK = 'nsbs_sync_finish';
 	const AS_GROUP    = 'nsbs';
@@ -30,6 +32,59 @@ class NSBS_Sync {
 			self::$instance = new self();
 		}
 		return self::$instance;
+	}
+
+	/**
+	 * The next 06:00 or 18:00 in the site's own timezone, as a UTC timestamp.
+	 *
+	 * WP-Cron stores UTC, but "six in the morning" means six where the shop is,
+	 * so the hour is chosen in local time and converted. WP-Cron also only fires
+	 * when somebody visits the site, so these are the earliest times a run will
+	 * happen, not guaranteed ones.
+	 */
+	public static function next_run_timestamp() {
+		$tz   = function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' );
+		$now  = new DateTime( 'now', $tz );
+		$best = null;
+
+		foreach ( array( 6, 18 ) as $hour ) {
+			$candidate = clone $now;
+			$candidate->setTime( $hour, 0, 0 );
+			if ( $candidate <= $now ) {
+				$candidate->modify( '+1 day' );
+			}
+			if ( null === $best || $candidate < $best ) {
+				$best = $candidate;
+			}
+		}
+
+		return $best->getTimestamp();
+	}
+
+	/**
+	 * Put the schedule where the settings say it should be.
+	 *
+	 * Called on every load because it also repairs installs left on the old
+	 * hourly schedule, and because unticking "run automatically" has to clear
+	 * the event rather than merely be ignored when it fires.
+	 */
+	public static function ensure_schedule() {
+		$next = wp_next_scheduled( self::CRON_HOOK );
+
+		if ( ! NSBS_Settings::is( 'enabled' ) ) {
+			if ( $next ) {
+				wp_clear_scheduled_hook( self::CRON_HOOK );
+			}
+			return;
+		}
+
+		$current = $next ? wp_get_schedule( self::CRON_HOOK ) : '';
+		if ( self::CRON_SCHEDULE === $current ) {
+			return;
+		}
+
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_schedule_event( self::next_run_timestamp(), self::CRON_SCHEDULE, self::CRON_HOOK );
 	}
 
 	public function register_hooks() {
@@ -102,7 +157,9 @@ class NSBS_Sync {
 			'updated'    => 0,
 			'unchanged'  => 0,
 			'skipped'    => 0,
-			'images'     => 0,
+			'images'      => 0,
+			'published'   => 0,
+			'unpublished' => 0,
 			'removed'    => 0,
 			'errors'     => array(),
 			'seen'       => array(),
@@ -235,7 +292,21 @@ class NSBS_Sync {
 		$state['seen'][] = $bitrix_id;
 
 		$existing_id = isset( $map[ $bitrix_id ] ) ? $map[ $bitrix_id ] : 0;
-		$hash        = md5( wp_json_encode( array(
+
+		// Publishing a product with no picture would put an empty grey card in
+		// front of a customer, so the picture is the whole condition. It also
+		// requires image importing to be on: without it the catalogue has the
+		// photo but WooCommerce does not, which is the same empty card.
+		$publishable = NSBS_Settings::is( 'auto_publish' )
+			&& NSBS_Settings::is( 'import_images' )
+			&& ! empty( $row['image_url'] );
+
+		// $publishable is part of the hash on purpose. An unchanged product is
+		// skipped by hash before anything else runs, so without this, switching
+		// the setting on would publish nothing until each product happened to
+		// change for some other reason. Including it means flipping the switch
+		// re-saves exactly the products the switch affects, once.
+		$hash = md5( wp_json_encode( array(
 			$name,
 			$price,
 			$section,
@@ -243,6 +314,7 @@ class NSBS_Sync {
 			isset( $row['quantity'] ) ? $row['quantity'] : null,
 			isset( $row['description'] ) ? $row['description'] : '',
 			isset( $row['gallery_urls'] ) ? $row['gallery_urls'] : array(),
+			$publishable,
 		) ) );
 
 		if ( $existing_id && get_post_meta( $existing_id, NSBS_META_HASH, true ) === $hash ) {
@@ -253,14 +325,19 @@ class NSBS_Sync {
 		$product = $existing_id ? wc_get_product( $existing_id ) : null;
 		$is_new  = ! $product;
 
+		$set_status = null;
+
 		if ( $is_new ) {
 			$product = new WC_Product_Simple();
-			// The one place status is ever assigned on import. Never 'publish'.
-			$product->set_status( NSBS_Settings::get( 'new_status', 'draft' ) );
+			// Always hidden at creation, even when it will be published a moment
+			// later: publishing waits until the picture is actually on the
+			// product, further down.
+			$set_status = NSBS_Settings::get( 'new_status', 'draft' );
+			$product->set_status( $set_status );
 			$product->set_catalog_visibility( 'visible' );
 		}
-		// Existing products: post_status is untouched, on purpose. Whatever the
-		// shop owner chose in wp-admin is the final word.
+		// Existing products: post_status is untouched here, on purpose. Whatever
+		// the shop owner chose in wp-admin is the final word.
 
 		$product->set_name( $name );
 
@@ -306,6 +383,13 @@ class NSBS_Sync {
 		update_post_meta( $post_id, NSBS_META_ID, $bitrix_id );
 		update_post_meta( $post_id, NSBS_META_HASH, $hash );
 
+		// Only recorded when the plugin itself set the status. Recording it on
+		// every run would absorb the owner's own changes and make them
+		// undetectable, which is exactly what may_publish() must notice.
+		if ( null !== $set_status ) {
+			update_post_meta( $post_id, NSBS_META_STATUS, $set_status );
+		}
+
 		if ( $is_new ) {
 			update_post_meta( $post_id, '_nsbs_imported_at', time() );
 			$state['created'] = ( isset( $state['created'] ) ? $state['created'] : 0 ) + 1;
@@ -316,6 +400,87 @@ class NSBS_Sync {
 		if ( NSBS_Settings::is( 'import_images' ) && $this->apply_images( $post_id, $row ) ) {
 			$state['images'] = ( isset( $state['images'] ) ? $state['images'] : 0 ) + 1;
 		}
+
+		// Visibility is decided LAST, and publishing only once the picture is
+		// really on the product. Deciding earlier would publish a product whose
+		// image download then failed — the empty grey card this setting exists
+		// to avoid — and because the hash would not change, nothing would ever
+		// retry it. get_post_thumbnail_id() rather than the return of
+		// apply_images(), which is false for an image that was already correct.
+		//
+		// Both directions go through the product object rather than
+		// wp_update_post(), so WooCommerce clears its own caches and lookup
+		// tables with them.
+		if ( ! NSBS_Settings::is( 'auto_publish' ) ) {
+			return;
+		}
+
+		if ( $this->out_of_stock( $row ) ) {
+			// Sold out: take it back down. Stock returning puts it back, because
+			// the status the plugin last set still matches, so this is a cycle
+			// rather than a one-way trip.
+			if ( $this->may_unpublish( $post_id ) ) {
+				$product->set_status( 'draft' );
+				$product->save();
+				update_post_meta( $post_id, NSBS_META_STATUS, 'draft' );
+				$state['unpublished'] = ( isset( $state['unpublished'] ) ? $state['unpublished'] : 0 ) + 1;
+			}
+			return;
+		}
+
+		if ( $publishable && $this->may_publish( $post_id ) && get_post_thumbnail_id( $post_id ) ) {
+			$product->set_status( 'publish' );
+			$product->save();
+			update_post_meta( $post_id, NSBS_META_STATUS, 'publish' );
+			$state['published'] = ( isset( $state['published'] ) ? $state['published'] : 0 ) + 1;
+		}
+	}
+
+	/**
+	 * Genuinely sold out, as opposed to simply not counted.
+	 *
+	 * A null quantity means Bitrix has no catalogue record for it — services,
+	 * and products the warehouse does not track — and must NOT read as zero, or
+	 * every service would be pulled off the shop.
+	 */
+	private function out_of_stock( array $row ) {
+		$qty = isset( $row['quantity'] ) ? $row['quantity'] : null;
+
+		return null !== $qty && '' !== $qty && (int) $qty <= 0;
+	}
+
+	/**
+	 * Has the shop owner made a decision about this product's visibility?
+	 *
+	 * Detected by comparing the current status with the one the plugin last
+	 * set: if they differ, a human changed it in wp-admin, and that is final.
+	 * A product the plugin has never set a status for — every product imported
+	 * before auto-publishing existed — counts as undecided.
+	 */
+	private function owner_decided( $post_id, $status ) {
+		$ours = get_post_meta( $post_id, NSBS_META_STATUS, true );
+
+		return '' !== $ours && $ours !== $status;
+	}
+
+	/** May the sync put this hidden product in front of customers? */
+	private function may_publish( $post_id ) {
+		$status = get_post_status( $post_id );
+		if ( 'draft' !== $status && 'pending' !== $status ) {
+			return false;
+		}
+
+		return ! $this->owner_decided( $post_id, $status );
+	}
+
+	/** May the sync take this published product back down? */
+	private function may_unpublish( $post_id ) {
+		$status = get_post_status( $post_id );
+		if ( 'publish' !== $status ) {
+			return false;
+		}
+
+		return ! $this->owner_decided( $post_id, $status );
 	}
 
 	/**
@@ -529,6 +694,7 @@ class NSBS_Sync {
 					wp_trash_post( $post_id );
 				} else {
 					wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+					update_post_meta( $post_id, NSBS_META_STATUS, 'draft' );
 				}
 				$state['removed'] = ( isset( $state['removed'] ) ? $state['removed'] : 0 ) + 1;
 			}

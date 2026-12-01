@@ -79,6 +79,9 @@ class NSBS_Admin {
 		}
 
 		NSBS_Settings::save( $posted );
+		// Ticking or unticking "run automatically" has to move the cron event,
+		// not just change what the handler does when it fires.
+		NSBS_Sync::ensure_schedule();
 
 		$notice = 'saved';
 		if ( ! empty( $posted['nsbs_test'] ) ) {
@@ -179,6 +182,20 @@ class NSBS_Admin {
 			<table class="widefat striped" style="max-width:720px">
 				<tbody>
 					<tr>
+						<th style="width:220px">Next automatic run</th>
+						<td>
+							<?php
+							$next = wp_next_scheduled( NSBS_Sync::CRON_HOOK );
+							if ( $next ) {
+								echo esc_html( wp_date( 'D j M, H:i', $next ) );
+								echo ' <span style="color:#666">(' . esc_html( human_time_diff( time(), $next ) ) . ' from now)</span>';
+							} else {
+								echo 'Not scheduled &mdash; "Run automatically" is off.';
+							}
+							?>
+						</td>
+					</tr>
+					<tr>
 						<th style="width:220px">Last run</th>
 						<td>
 							<?php
@@ -214,12 +231,14 @@ class NSBS_Admin {
 						<td>
 							<?php
 							printf(
-								'%s created &middot; %s updated &middot; %s unchanged &middot; %s skipped &middot; %s images &middot; %s retired',
+								'%s created &middot; %s updated &middot; %s unchanged &middot; %s skipped &middot; %s images &middot; %s published &middot; %s unpublished &middot; %s retired',
 								esc_html( number_format_i18n( $state['created'] ?? 0 ) ),
 								esc_html( number_format_i18n( $state['updated'] ?? 0 ) ),
 								esc_html( number_format_i18n( $state['unchanged'] ?? 0 ) ),
 								esc_html( number_format_i18n( $state['skipped'] ?? 0 ) ),
 								esc_html( number_format_i18n( $state['images'] ?? 0 ) ),
+								esc_html( number_format_i18n( $state['published'] ?? 0 ) ),
+								esc_html( number_format_i18n( $state['unpublished'] ?? 0 ) ),
 								esc_html( number_format_i18n( $state['removed'] ?? 0 ) )
 							);
 							?>
@@ -319,6 +338,25 @@ class NSBS_Admin {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row">Publish automatically</th>
+						<td>
+							<label>
+								<input type="checkbox" name="auto_publish" value="1" <?php checked( $s['auto_publish'], 'yes' ); ?>>
+								Publish products that have a picture
+							</label>
+							<p class="description">
+								With this on, any imported product that has a picture goes
+								<strong>live on your shop</strong> at the next sync. Products with no
+								picture stay drafts. Your own decisions still win: anything you
+								unpublish by hand stays unpublished.<br>
+								Turning it back off does <em>not</em> hide products again &mdash; it only
+								stops new ones going live. Needs <em>Import product images</em> on.<br>
+								A product that runs <strong>out of stock</strong> is taken back to draft
+								automatically, and goes live again when stock returns.
+							</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row">Products with no price</th>
 						<td>
 							<select name="zero_price">
@@ -340,7 +378,7 @@ class NSBS_Admin {
 					<tr>
 						<th scope="row">Options</th>
 						<td>
-							<label><input type="checkbox" name="enabled" value="1" <?php checked( $s['enabled'], 'yes' ); ?>> Run automatically every hour</label><br>
+							<label><input type="checkbox" name="enabled" value="1" <?php checked( $s['enabled'], 'yes' ); ?>> Run automatically at 6am and 6pm</label><br>
 							<label><input type="checkbox" name="import_images" value="1" <?php checked( $s['import_images'], 'yes' ); ?>> Import product images</label><br>
 							<label><input type="checkbox" name="set_sku" value="1" <?php checked( $s['set_sku'], 'yes' ); ?>> Set SKU from the Bitrix ID</label><br>
 							<label><input type="checkbox" name="skip_services" value="1" <?php checked( $s['skip_services'], 'yes' ); ?>> Skip the SERVICES category</label>
