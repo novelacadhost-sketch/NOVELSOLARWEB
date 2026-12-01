@@ -1,0 +1,45 @@
+/* Only loaded when the plugin renders its own button. In takeover mode the
+   existing button keeps whatever styling it already has. */
+
+.nswa-float {
+	position: fixed;
+	z-index: 99998;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: #25d366;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+	text-decoration: none;
+	transition: transform 0.15s ease;
+}
+
+.nswa-float:hover,
+.nswa-float:focus {
+	transform: scale(1.06);
+	background: #25d366;
+}
+
+.nswa-float:focus-visible {
+	outline: 3px solid #0b5fff;
+	outline-offset: 3px;
+}
+
+.nswa-float svg {
+	width: 32px;
+	height: 32px;
+	fill: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nswa-float {
+		transition: none;
+	}
+
+	.nswa-float:hover,
+	.nswa-float:focus {
+		transform: none;
+	}
+}
