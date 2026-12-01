@@ -2,7 +2,13 @@ import { logger } from './logger'
 import { getSupabaseAdminClient } from './supabaseAdmin'
 import { normalizeBitrixProduct, type BitrixProduct } from './normalizeBitrixProduct'
 import { getSectionMap } from './bitrixSections'
-import { mirrorPrimaryImage, isProxiedBitrixImage } from './bitrixProductImages'
+import {
+  mirrorPrimaryImage,
+  mirrorGalleryImages,
+  fetchImageSet,
+  isProxiedBitrixImage,
+  GALLERY_CAP,
+} from './bitrixProductImages'
 import { fetchCatalogStock, mirrorQuantity } from './catalogStock'
 
 export async function syncSingleProduct(productId: string, config: ReturnType<typeof useRuntimeConfig>): Promise<void> {
@@ -58,6 +64,28 @@ export async function syncSingleProduct(productId: string, config: ReturnType<ty
         mappedProduct.image_url = result.url
         mappedProduct.bitrix_image_id = result.imageId
       }
+    }
+
+    // Extra photos, on the same rules as the nightly sync: an admin-built
+    // PROPERTY_112 gallery is a human's choice and wins, otherwise Bitrix's
+    // MORE_PHOTO shots are mirrored. Images already copied are matched by id
+    // and reused, so an edit that changes nothing re-uploads nothing.
+    if (!mappedProduct.gallery_urls.length) {
+      const { data: priorGallery } = await supabase
+        .from('products')
+        .select('gallery_urls')
+        .eq('id', productId)
+        .maybeSingle()
+
+      const kept = (priorGallery as { gallery_urls?: string[] | null } | null)?.gallery_urls
+      const set = await fetchImageSet(productId)
+      const gallery = await mirrorGalleryImages(
+        productId,
+        set.gallery,
+        Array.isArray(kept) ? kept : [],
+        GALLERY_CAP,
+      )
+      mappedProduct.gallery_urls = gallery.urls
     }
 
     // crm.product.get has no QUANTITY; the catalog does. A failed lookup drops

@@ -33,6 +33,27 @@ export interface MirroredImage {
   url: string
 }
 
+/** One Bitrix image worth copying: its id and the public CDN link to fetch. */
+export interface BitrixImageRef {
+  id: string
+  url: string
+}
+
+export interface ProductImageSet {
+  primary: BitrixImageRef | null
+  /** MORE_PHOTO and friends, primary excluded, newest-last as Bitrix returns them. */
+  gallery: BitrixImageRef[]
+}
+
+/**
+ * How many extra photos per product reach the mirror.
+ *
+ * Matches what the consumers actually show: the WooCommerce plugin sideloads 8
+ * and the admin console caps its own gallery at 10. Mirroring more would cost
+ * Cloudinary uploads for images nothing renders.
+ */
+export const GALLERY_CAP = 8
+
 /**
  * The image records Bitrix holds for a product.
  *
@@ -76,11 +97,122 @@ export function isProxiedBitrixImage(url?: string | null): boolean {
   return Boolean(url && url.startsWith('/api/bitrix-image'))
 }
 
-/** Prefers the main photo when Bitrix distinguishes one; otherwise the first. */
-function pickPrimary(images: BitrixProductImage[]): BitrixProductImage | null {
-  const usable = images.filter((i) => i.detailUrl && i.id != null)
-  if (!usable.length) return null
-  return usable.find((i) => i.type === 'DETAIL_PICTURE') ?? usable[0]!
+/**
+ * Split a product's Bitrix images into the one the site shows and the rest.
+ *
+ * Prefers the main photo when Bitrix distinguishes one; otherwise the first.
+ * Whatever becomes primary is excluded from the gallery, so a product with a
+ * single photo gets a picture and an empty gallery rather than the same image
+ * twice.
+ */
+export function selectImages(images: BitrixProductImage[], galleryCap = GALLERY_CAP): ProductImageSet {
+  const usable = images
+    .filter((i) => i.detailUrl && i.id != null)
+    .map<BitrixImageRef>((i) => ({ id: String(i.id), url: i.detailUrl! }))
+
+  if (!usable.length) return { primary: null, gallery: [] }
+
+  const detail = images.find((i) => i.type === 'DETAIL_PICTURE' && i.detailUrl && i.id != null)
+  const primaryId = detail ? String(detail.id) : usable[0]!.id
+  const primary = usable.find((i) => i.id === primaryId) ?? null
+
+  return {
+    primary,
+    gallery: usable.filter((i) => i.id !== primaryId).slice(0, galleryCap),
+  }
+}
+
+/**
+ * Which Bitrix images a row's stored gallery already holds.
+ *
+ * Read back out of the Cloudinary public id (`novel_solar_bitrix/bitrix_<id>`)
+ * rather than from a column of its own. That is safe here precisely because a
+ * mirrored gallery is only ever written when the product has no admin-chosen
+ * PROPERTY_112 gallery — the two never mix in one row, so every URL in a
+ * mirrored gallery carries its Bitrix id. Re-uploading is cheap but not free,
+ * and without this a nightly run would spend its whole budget on photos it
+ * copied yesterday.
+ */
+export function mirroredImageIds(urls: readonly string[] | null | undefined): Set<string> {
+  const ids = new Set<string>()
+  for (const url of urls ?? []) {
+    const match = /\/bitrix_(\d+)(?:\.[a-z0-9]+)?(?:$|[/?#])/i.exec(String(url))
+    if (match) ids.add(match[1]!)
+  }
+  return ids
+}
+
+/** One upload. Returns null rather than throwing: a missing photo is not a broken sync. */
+async function mirrorOne(productId: string, ref: BitrixImageRef): Promise<string | null> {
+  try {
+    configureCloudinary()
+    // Bitrix filenames contain spaces ("Power Audit Engineer.png"), which make
+    // an invalid URL if passed through unencoded.
+    const url = await mirrorRemoteImageToCloudinary(encodeURI(ref.url), `bitrix_${ref.id}`)
+    return url
+  } catch (error) {
+    logger.warn('ProductImages', 'Mirror failed', {
+      productId,
+      imageId: ref.id,
+      error: error instanceof Error ? error.message : String(error),
+    })
+    return null
+  }
+}
+
+export interface GalleryMirrorResult {
+  urls: string[]
+  uploaded: number
+}
+
+/**
+ * Bring a product's extra photos across, reusing whatever is already mirrored.
+ *
+ * `existing` is the row's current gallery; its already-copied images are kept
+ * in place and only genuinely new Bitrix photos consume budget. A run that hits
+ * the budget keeps what it managed — the next run continues rather than
+ * restarting, and a partial gallery is better than none.
+ */
+export async function mirrorGalleryImages(
+  productId: string,
+  refs: readonly BitrixImageRef[],
+  existing: readonly string[],
+  budget: number,
+): Promise<GalleryMirrorResult> {
+  if (!refs.length) return { urls: [], uploaded: 0 }
+
+  const have = mirroredImageIds(existing)
+  const byId = new Map<string, string>()
+  for (const url of existing) {
+    const id = [...mirroredImageIds([url])][0]
+    if (id) byId.set(id, url)
+  }
+
+  const urls: string[] = []
+  let uploaded = 0
+  let left = budget
+
+  for (const ref of refs) {
+    const kept = have.has(ref.id) ? byId.get(ref.id) : undefined
+    if (kept) {
+      urls.push(kept)
+      continue
+    }
+    if (left <= 0) continue
+
+    left--
+    const url = await mirrorOne(productId, ref)
+    if (url) {
+      urls.push(url)
+      uploaded++
+    }
+  }
+
+  if (uploaded) {
+    logger.info('ProductImages', 'Mirrored gallery images', { productId, uploaded, total: urls.length })
+  }
+
+  return { urls, uploaded }
 }
 
 /**
@@ -94,30 +226,27 @@ export async function mirrorPrimaryImage(
   productId: string,
   alreadyMirrored?: string | null,
 ): Promise<MirroredImage | null | 'unchanged'> {
-  const primary = pickPrimary(await fetchProductImages(productId))
+  const { primary } = selectImages(await fetchProductImages(productId))
   if (!primary) return null
 
-  const imageId = String(primary.id)
-  if (alreadyMirrored && alreadyMirrored === imageId) return 'unchanged'
+  if (alreadyMirrored && alreadyMirrored === primary.id) return 'unchanged'
 
-  try {
-    configureCloudinary()
-    // Bitrix filenames contain spaces ("Power Audit Engineer.png"), which make
-    // an invalid URL if passed through unencoded.
-    const source = encodeURI(primary.detailUrl!)
-    const url = await mirrorRemoteImageToCloudinary(source, `bitrix_${imageId}`)
-    logger.info('ProductImages', 'Mirrored image to Cloudinary', { productId, imageId })
-    return { imageId, url }
-  } catch (error) {
-    // Never fatal. A product without a picture is a worse page, not a broken
-    // sync, and the next run retries.
-    logger.warn('ProductImages', 'Mirror failed', {
-      productId,
-      imageId,
-      error: error instanceof Error ? error.message : String(error),
-    })
-    return null
-  }
+  // Never fatal. A product without a picture is a worse page, not a broken
+  // sync, and the next run retries.
+  const url = await mirrorOne(productId, primary)
+  if (!url) return null
+
+  logger.info('ProductImages', 'Mirrored image to Cloudinary', { productId, imageId: primary.id })
+  return { imageId: primary.id, url }
+}
+
+/**
+ * Everything a product has in Bitrix, for callers that then decide what to copy.
+ *
+ * Used by the webhook path, which has no discovery sweep to read from.
+ */
+export async function fetchImageSet(productId: string): Promise<ProductImageSet> {
+  return selectImages(await fetchProductImages(productId))
 }
 
 /**
@@ -135,7 +264,14 @@ export async function mirrorPrimaryImage(
  * less and the following run continues instead of restarting.
  */
 export interface Discovery {
-  hits: Map<string, string>
+  /**
+   * Product id -> everything Bitrix holds for it.
+   *
+   * The sweep already fetches each product's full image list, so keeping the
+   * gallery alongside the primary costs nothing and saves the upload step a
+   * second round trip per product.
+   */
+  hits: Map<string, ProductImageSet>
   nextIndex: number
   complete: boolean
   scanned: number
@@ -148,7 +284,7 @@ export async function discoverProductsWithImages(
   startIndex: number,
   deadlineMs: number,
 ): Promise<Discovery> {
-  const hits = new Map<string, string>()
+  const hits = new Map<string, ProductImageSet>()
   const started = Date.now()
   let index = startIndex >= productIds.length ? 0 : startIndex
   let scanned = 0
@@ -171,9 +307,8 @@ export async function discoverProductsWithImages(
       )
       const results = response.result?.result ?? {}
       chunk.forEach((id, i) => {
-        const images = results[`c${i}`]?.productImages ?? []
-        const primary = pickPrimary(images)
-        if (primary) hits.set(id, String(primary.id))
+        const set = selectImages(results[`c${i}`]?.productImages ?? [])
+        if (set.primary) hits.set(id, set)
       })
     } catch (error) {
       // One bad batch should not end the sweep; the cursor moves past it and

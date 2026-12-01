@@ -2,7 +2,12 @@ import { logger } from './logger'
 import { getSupabaseAdminClient } from './supabaseAdmin'
 import { normalizeBitrixProduct, type BitrixProduct } from './normalizeBitrixProduct'
 import { getSectionMap } from './bitrixSections'
-import { mirrorPrimaryImage, isProxiedBitrixImage, discoverProductsWithImages } from './bitrixProductImages'
+import {
+  mirrorPrimaryImage,
+  mirrorGalleryImages,
+  isProxiedBitrixImage,
+  discoverProductsWithImages,
+} from './bitrixProductImages'
 import { fetchAllCatalogStock, mirrorQuantity } from './catalogStock'
 
 export interface ProductSyncResult {
@@ -86,12 +91,15 @@ interface MirrorableProduct {
   id: string
   image_url: string | null
   bitrix_image_id?: string | null
+  gallery_urls: string[]
 }
 
 export interface MirrorReport {
   scanned: number
   found: number
   mirrored: number
+  /** Extra photos copied this run (MORE_PHOTO), across all products. */
+  galleryMirrored: number
   carried: number
   sweepComplete: boolean
   skipped?: string
@@ -123,12 +131,6 @@ const MIRROR_UPLOAD_BUDGET = 25
 const DISCOVERY_DEADLINE_MS = 20_000
 const CURSOR_KEY = 'image_scan_cursor'
 
-interface MirrorableProduct {
-  id: string
-  image_url: string | null
-  bitrix_image_id?: string | null
-}
-
 async function readCursor(supabase: ReturnType<typeof getSupabaseAdminClient>): Promise<number> {
   const { data } = await supabase.from('sync_meta').select('value').eq('key', CURSOR_KEY).maybeSingle()
   const raw = (data as { value?: string } | null)?.value
@@ -152,31 +154,55 @@ async function applyMirroredImages(
     // Paged: PostgREST caps a response at 1000 rows. Unpaged, every product past
     // that had its mirrored photo forgotten on each run — reset to the proxy URL
     // and re-uploaded, spending the upload budget on photos already mirrored.
-    const existing = new Map<string, { image_url: string | null; bitrix_image_id: string | null }>()
+    interface ExistingRow {
+      image_url: string | null
+      bitrix_image_id: string | null
+      gallery_urls: string[] | null
+    }
+    const existing = new Map<string, ExistingRow>()
     for (let from = 0; ; from += 1000) {
       const { data, error } = await supabase
         .from('products')
-        .select('id, image_url, bitrix_image_id')
+        .select('id, image_url, bitrix_image_id, gallery_urls')
         .order('id', { ascending: true })
         .range(from, from + 999)
       if (error) throw error
-      const page = (data ?? []) as { id: string; image_url: string | null; bitrix_image_id: string | null }[]
+      const page = (data ?? []) as ({ id: string } & ExistingRow)[]
       for (const row of page) {
-        existing.set(String(row.id), { image_url: row.image_url, bitrix_image_id: row.bitrix_image_id })
+        existing.set(String(row.id), {
+          image_url: row.image_url,
+          bitrix_image_id: row.bitrix_image_id,
+          gallery_urls: Array.isArray(row.gallery_urls) ? row.gallery_urls : null,
+        })
       }
       if (page.length < 1000) break
     }
 
-    const candidates: MirrorableProduct[] = []
+    // Two different sets, which is the whole reason galleries could not simply
+    // ride along with the primary pass: a product that ALREADY has its main
+    // photo is skipped for primaries, and those are exactly the products most
+    // likely to carry extra MORE_PHOTO shots.
+    const needPrimary: MirrorableProduct[] = []
+    const needGallery: MirrorableProduct[] = []
     let carried = 0
 
     for (const product of mapped) {
+      const prior = existing.get(product.id)
+
+      // An admin-built gallery (PROPERTY_112) is a human's choice, so it is
+      // left alone. Otherwise carry what is already mirrored BEFORE anything
+      // else: this sync upserts whole rows, so an uncarried gallery is a wiped
+      // one, the same trap image_url already has a comment about.
+      if (!product.gallery_urls.length) {
+        if (prior?.gallery_urls?.length) product.gallery_urls = prior.gallery_urls
+        needGallery.push(product)
+      }
+
       // A Cloudinary URL from Bitrix PROPERTY_102 wins — a human chose it. A
       // /api/bitrix-image proxy URL does not: it is a hop through our server to
       // an unoptimised original, so it is a candidate for replacement.
       if (product.image_url && !isProxiedBitrixImage(product.image_url)) continue
 
-      const prior = existing.get(product.id)
       if (prior?.bitrix_image_id && prior.image_url) {
         product.image_url = prior.image_url
         product.bitrix_image_id = prior.bitrix_image_id
@@ -184,24 +210,31 @@ async function applyMirroredImages(
         continue
       }
 
-      candidates.push(product)
+      needPrimary.push(product)
     }
 
-    if (!candidates.length) {
-      return { scanned: 0, found: 0, mirrored: 0, carried, sweepComplete: true }
+    if (!needPrimary.length && !needGallery.length) {
+      return { scanned: 0, found: 0, mirrored: 0, galleryMirrored: 0, carried, sweepComplete: true }
     }
 
+    // The sweep now covers every product that could want either kind of photo,
+    // not only those missing a main picture. It is the same batched call either
+    // way, and it stays time-boxed and cursor-resumable, so a wider set means a
+    // slower lap rather than a longer function.
+    const sweepIds = [...new Set([...needPrimary, ...needGallery].map((p) => p.id))]
     const cursor = await readCursor(supabase)
-    const ids = candidates.map((c) => c.id)
-    const discovery = await discoverProductsWithImages(ids, cursor, DISCOVERY_DEADLINE_MS)
+    const discovery = await discoverProductsWithImages(sweepIds, cursor, DISCOVERY_DEADLINE_MS)
     await writeCursor(supabase, discovery.nextIndex)
 
+    // One shared budget, primaries first. A product with no picture at all is
+    // worth more than a second angle on one that already has a picture, and a
+    // single cap means this change cannot push the run past the 60s limit.
     let budget = MIRROR_UPLOAD_BUDGET
     let mirrored = 0
 
-    for (const product of candidates) {
-      const imageId = discovery.hits.get(product.id)
-      if (!imageId || budget <= 0) continue
+    for (const product of needPrimary) {
+      const set = discovery.hits.get(product.id)
+      if (!set?.primary || budget <= 0) continue
       budget--
 
       const result = await mirrorPrimaryImage(product.id, existing.get(product.id)?.bitrix_image_id)
@@ -212,10 +245,26 @@ async function applyMirroredImages(
       }
     }
 
+    let galleryMirrored = 0
+
+    for (const product of needGallery) {
+      const set = discovery.hits.get(product.id)
+      // Not swept this lap: leave the carried gallery exactly as it is. Only a
+      // product Bitrix actually answered for may have its gallery rewritten, so
+      // an unfinished sweep can never empty one.
+      if (!set) continue
+
+      const result = await mirrorGalleryImages(product.id, set.gallery, product.gallery_urls, budget)
+      budget -= result.uploaded
+      galleryMirrored += result.uploaded
+      product.gallery_urls = result.urls
+    }
+
     const report: MirrorReport = {
       scanned: discovery.scanned,
       found: discovery.hits.size,
       mirrored,
+      galleryMirrored,
       carried,
       sweepComplete: discovery.complete,
     }
@@ -227,7 +276,15 @@ async function applyMirroredImages(
     // does nothing is indistinguishable from one that is not running at all.
     const message = error instanceof Error ? error.message : String(error)
     logger.warn('ProductSync', 'Image mirroring skipped', { error: message })
-    return { scanned: 0, found: 0, mirrored: 0, carried: 0, sweepComplete: false, skipped: message }
+    return {
+      scanned: 0,
+      found: 0,
+      mirrored: 0,
+      galleryMirrored: 0,
+      carried: 0,
+      sweepComplete: false,
+      skipped: message,
+    }
   }
 }
 
