@@ -112,7 +112,10 @@ const visible = computed(() => {
   const q = search.value.trim().toLowerCase()
   return manifest.value.filter((m) => {
     const mine = choices[m.file]
-    if (filter.value === 'todo' && mine) return false
+    // "Not done" means nobody has answered it, not just you. It used to hide
+    // only your own answers, so three reviewers each worked the same first
+    // screen of a 956-file pile while the far end stayed untouched.
+    if (filter.value === 'todo' && (mine || othersByFile[m.file])) return false
     if (filter.value === 'mine' && !mine) return false
     if (folderFilter.value && (m.folder || 'Loose photos') !== folderFilter.value) return false
     if (q && !m.file.toLowerCase().includes(q)) return false
@@ -137,17 +140,31 @@ function cleanName(base: string) {
     .trim()
 }
 
+// Products that already have a picture are hidden by default. The pile is for
+// filling gaps, and offering all 1,300 products meant most answers landed as
+// extra angles on products that already looked fine on the site.
+const includePictured = ref(false)
+
+const pickableProducts = computed(() =>
+  includePictured.value ? products.value : products.value.filter((p) => !p.hasImage),
+)
+
 const pickerResults = computed(() => {
   const q = pickerQuery.value.trim().toLowerCase()
-  if (!q) return products.value.slice(0, 40)
+  if (!q) return pickableProducts.value.slice(0, 40)
   const terms = q.split(/\s+/).filter(Boolean)
-  return products.value
+  return pickableProducts.value
     .filter((p) => {
       const n = p.name.toLowerCase()
       return terms.every((t) => n.includes(t))
     })
     .slice(0, 40)
 })
+
+const pictureless = computed(() => products.value.filter((p) => !p.hasImage).length)
+const remaining = computed(
+  () => manifest.value.filter((m) => !choices[m.file] && !othersByFile[m.file]).length,
+)
 
 function ensure(file: string): Choice {
   return (choices[file] ||= { productIds: [], role: 'main', note: '', dirty: true })
@@ -314,11 +331,19 @@ onBeforeUnmount(() => {
               class="rounded-lg border border-slate-200 p-2 text-sm flex-1 min-w-[160px]"
             >
             <div class="text-sm text-slate-500 ml-auto">
-              <b class="text-slate-900">{{ answered }}</b> of {{ manifest.length }} answered
+              <b class="text-slate-900">{{ remaining }}</b> left for anyone to answer
+              <span class="text-slate-400">· you {{ answered }}</span>
               <span v-if="saving" class="ml-2 text-amber-600">saving…</span>
               <span v-else-if="savedAt" class="ml-2 text-emerald-600">saved {{ savedAt }}</span>
             </div>
           </div>
+
+          <p class="text-xs text-slate-500 -mt-3 mb-5">
+            The product list offers only the
+            <b class="text-slate-700">{{ pictureless }}</b> products that still have no picture, and
+            “Not done” hides photos anyone has already answered. A photo of something already
+            pictured can be skipped.
+          </p>
 
           <div v-if="!visible.length" class="text-slate-500 bg-white border border-slate-200 rounded-2xl p-8 text-center">
             Nothing left here. Try another folder, or switch to “All”.
@@ -389,8 +414,18 @@ onBeforeUnmount(() => {
                       <span :class="p.hasImage ? 'text-amber-600' : 'text-emerald-600'">●</span>
                       {{ p.name }}
                     </button>
-                    <p v-if="!pickerResults.length" class="p-3 text-xs text-slate-400">No product matches that.</p>
+                    <p v-if="!pickerResults.length" class="p-3 text-xs text-slate-400">
+                      {{
+                        includePictured
+                          ? 'No product matches that.'
+                          : 'No product without a picture matches that. Tick the box below if it already has one.'
+                      }}
+                    </p>
                   </div>
+                  <label class="flex items-center gap-2 px-3 py-2 text-[11px] text-slate-500 border-t border-slate-200 bg-slate-50">
+                    <input v-model="includePictured" type="checkbox" class="rounded border-slate-300">
+                    Also show products that already have a picture
+                  </label>
                 </div>
               </div>
 
