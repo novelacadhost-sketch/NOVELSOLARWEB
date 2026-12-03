@@ -10,7 +10,7 @@ const saveSchema = z.object({
       z.object({
         file: z.string().trim().min(1).max(500),
         productIds: z.array(z.string().trim().min(1).max(40)).max(40).default([]),
-        role: z.enum(['main', 'gallery', 'unknown', 'not_a_product']),
+        role: z.enum(['main', 'gallery', 'unknown', 'not_a_product', 'already_pictured']),
         note: z.string().trim().max(500).optional().default(''),
       }),
     )

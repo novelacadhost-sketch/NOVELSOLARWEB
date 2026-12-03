@@ -18,10 +18,23 @@ interface ManifestEntry {
 }
 interface Choice {
   productIds: string[]
-  role: 'main' | 'gallery' | 'unknown' | 'not_a_product'
+  role: 'main' | 'gallery' | 'unknown' | 'not_a_product' | 'already_pictured'
   note: string
   dirty?: boolean
 }
+
+// "Already has a photo" exists because the picker stopped offering products that
+// carry a picture. Without a way to say that, a reviewer who recognised such a
+// product reached for "Not a product" instead — 37 real product photos were
+// buried that way in one session on 2026-12-03, and that answer drops a file out
+// of the pile for good. Keep this option next to the others, not hidden away.
+const ROLES = [
+  { key: 'main', label: 'Main photo', hint: 'The picture this product should show on the site' },
+  { key: 'gallery', label: 'Extra angle', hint: 'Another shot of a product you have already named' },
+  { key: 'already_pictured', label: 'Already has a photo', hint: 'You know the product, but it already has a picture so it is not in the list' },
+  { key: 'unknown', label: 'Not sure', hint: 'You cannot tell what this is' },
+  { key: 'not_a_product', label: 'Not a product', hint: 'A logo, a banner, a screenshot, a person — not a thing we sell' },
+] as const satisfies ReadonlyArray<{ key: Choice['role'], label: string, hint: string }>
 
 definePageMeta({
   layout: 'default',
@@ -207,7 +220,7 @@ function setRole(file: string, role: Choice['role']) {
   }
   const c = ensure(file)
   c.role = role
-  if (role === 'unknown' || role === 'not_a_product') c.productIds = []
+  if (role !== 'main' && role !== 'gallery') c.productIds = []
   c.dirty = true
   queueSave()
 }
@@ -345,7 +358,8 @@ onBeforeUnmount(() => {
             The product list offers only the
             <b class="text-slate-700">{{ pictureless }}</b> products that still have no picture —
             anything already pictured is left out. “Not done” hides photos anyone has already
-            answered. A photo of something already pictured can be skipped.
+            answered. If you know what a photo is but cannot find it in the list, it already has a
+            picture — mark it <b class="text-slate-700">Already has a photo</b>, not “Not a product”.
           </p>
 
           <div v-if="!visible.length" class="text-slate-500 bg-white border border-slate-200 rounded-2xl p-8 text-center">
@@ -428,17 +442,18 @@ onBeforeUnmount(() => {
               <!-- roles -->
               <div class="flex flex-wrap gap-1 mt-2">
                 <button
-                  v-for="r in (['main', 'gallery', 'unknown', 'not_a_product'] as const)"
-                  :key="r"
+                  v-for="r in ROLES"
+                  :key="r.key"
                   class="text-[11px] px-2 py-1 rounded-md border"
                   :class="
-                    choices[m.file]?.role === r
+                    choices[m.file]?.role === r.key
                       ? 'bg-slate-900 text-white border-slate-900'
                       : 'border-slate-200 text-slate-500'
                   "
-                  @click="setRole(m.file, r)"
+                  :title="r.hint"
+                  @click="setRole(m.file, r.key)"
                 >
-                  {{ r === 'main' ? 'Main photo' : r === 'gallery' ? 'Extra angle' : r === 'unknown' ? 'Not sure' : 'Not a product' }}
+                  {{ r.label }}
                 </button>
                 <button class="text-[11px] px-2 py-1 rounded-md border border-slate-200 text-slate-500" @click="copyPrevious(i)">
                   Same as previous
