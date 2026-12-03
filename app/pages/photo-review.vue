@@ -143,7 +143,17 @@ function cleanName(base: string) {
 // A product that already has a picture is never offered. The pile is for filling
 // gaps, and offering all 1,300 products meant most answers landed as extra angles
 // on products that already looked fine on the site.
-const pickableProducts = computed(() => products.value.filter((p) => !p.hasImage))
+//
+// "USED …" entries are the trade-in book, not stock we photograph — a generic
+// line per size band ("USED INVERTER 5-6.2KVA/48V"), priced when one is brought
+// in. 36 of them, near-identical names, and no photo of a particular unit would
+// be right for the band. Excluded from the pile and from the count. Matched on
+// the name, not an id list, so new ones are covered as they are added.
+const isUsedListing = (name: string) => /^\s*used\b/i.test(name)
+
+const pickableProducts = computed(() =>
+  products.value.filter((p) => !p.hasImage && !isUsedListing(p.name)),
+)
 
 const pickerResults = computed(() => {
   const q = pickerQuery.value.trim().toLowerCase()
@@ -157,7 +167,7 @@ const pickerResults = computed(() => {
     .slice(0, 40)
 })
 
-const pictureless = computed(() => products.value.filter((p) => !p.hasImage).length)
+const pictureless = computed(() => pickableProducts.value.length)
 const remaining = computed(
   () => manifest.value.filter((m) => !choices[m.file] && !othersByFile[m.file]).length,
 )
