@@ -140,14 +140,10 @@ function cleanName(base: string) {
     .trim()
 }
 
-// Products that already have a picture are hidden by default. The pile is for
-// filling gaps, and offering all 1,300 products meant most answers landed as
-// extra angles on products that already looked fine on the site.
-const includePictured = ref(false)
-
-const pickableProducts = computed(() =>
-  includePictured.value ? products.value : products.value.filter((p) => !p.hasImage),
-)
+// A product that already has a picture is never offered. The pile is for filling
+// gaps, and offering all 1,300 products meant most answers landed as extra angles
+// on products that already looked fine on the site.
+const pickableProducts = computed(() => products.value.filter((p) => !p.hasImage))
 
 const pickerResults = computed(() => {
   const q = pickerQuery.value.trim().toLowerCase()
@@ -173,9 +169,6 @@ function ensure(file: string): Choice {
 function addProduct(file: string, product: Product) {
   const c = ensure(file)
   if (!c.productIds.includes(product.id)) c.productIds.push(product.id)
-  // A product that already has a main photo almost always wants this as an
-  // extra angle rather than a replacement.
-  if (product.hasImage && c.role === 'main') c.role = 'gallery'
   c.dirty = true
   openPicker.value = ''
   pickerQuery.value = ''
@@ -340,9 +333,9 @@ onBeforeUnmount(() => {
 
           <p class="text-xs text-slate-500 -mt-3 mb-5">
             The product list offers only the
-            <b class="text-slate-700">{{ pictureless }}</b> products that still have no picture, and
-            “Not done” hides photos anyone has already answered. A photo of something already
-            pictured can be skipped.
+            <b class="text-slate-700">{{ pictureless }}</b> products that still have no picture —
+            anything already pictured is left out. “Not done” hides photos anyone has already
+            answered. A photo of something already pictured can be skipped.
           </p>
 
           <div v-if="!visible.length" class="text-slate-500 bg-white border border-slate-200 rounded-2xl p-8 text-center">
@@ -411,21 +404,14 @@ onBeforeUnmount(() => {
                       class="block w-full text-left px-3 py-2 text-xs hover:bg-slate-100 border-b border-slate-50"
                       @click="addProduct(m.file, p)"
                     >
-                      <span :class="p.hasImage ? 'text-amber-600' : 'text-emerald-600'">●</span>
+                      <span class="text-emerald-600">●</span>
                       {{ p.name }}
                     </button>
                     <p v-if="!pickerResults.length" class="p-3 text-xs text-slate-400">
-                      {{
-                        includePictured
-                          ? 'No product matches that.'
-                          : 'No product without a picture matches that. Tick the box below if it already has one.'
-                      }}
+                      No product without a picture matches that. Products that already have one
+                      are not listed.
                     </p>
                   </div>
-                  <label class="flex items-center gap-2 px-3 py-2 text-[11px] text-slate-500 border-t border-slate-200 bg-slate-50">
-                    <input v-model="includePictured" type="checkbox" class="rounded border-slate-300">
-                    Also show products that already have a picture
-                  </label>
                 </div>
               </div>
 
