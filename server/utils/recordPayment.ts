@@ -148,15 +148,30 @@ export async function recordPaystackPayment(
       return { result: 'amount_mismatch', orderId: data.id, expected, paid }
     }
 
-    const { error: updateError } = await supabase
+    const { data: claimed, error: updateError } = await supabase
       .from('orders')
       .update({ status: 'confirmed', updated_at: new Date().toISOString() } as never)
       .eq('id', data.id)
       // Only move it out of pending. If something else confirmed or cancelled
       // it in the meantime, that decision stands.
       .eq('status', 'pending')
+      // WHICH rows changed, not merely whether the statement ran. Three routes
+      // can arrive for the same reference — webhook, callback, and the
+      // reconcile sweep — and the status check above is read-then-write, so
+      // without this two of them can both believe they confirmed the order and
+      // each go on to create a deal for it.
+      .select('id')
+      .returns<{ id: string }[]>()
 
     if (updateError) throw updateError
+
+    if (!claimed || claimed.length === 0) {
+      // Another route won the race, or the order has already moved on to a
+      // status set elsewhere. Either way it is settled and the deal, if there
+      // is to be one, is not ours to create.
+      logger.info('Paystack', 'Order was settled by another route', { reference, orderId: data.id })
+      return { result: 'already_confirmed', orderId: data.id }
+    }
 
     const paidEvent: OrderEventInsert = {
       order_id: data.id,

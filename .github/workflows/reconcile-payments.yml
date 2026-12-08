@@ -1,0 +1,99 @@
+name: Reconcile Paystack payments
+
+# A Paystack account has one webhook URL per mode, and other systems on this
+# account hold the live one — so this site is not told when a payment lands.
+# The callback covers the customer who returns from the payment page; this
+# covers the one who does not, which on mobile is the ordinary case, because
+# payment leaves the app for a bank app and may never come back to it.
+#
+# Without this, such an order sits pending: the customer is charged, no
+# confirmation is recorded, and no deal reaches Bitrix.
+#
+# Runs here rather than on Vercel for the same reason as the other two
+# schedules: the Vercel cron never fired once on this project.
+
+on:
+  schedule:
+    # Every 10 minutes. GitHub delays scheduled runs under load, so read this
+    # as "within ~15 minutes". The endpoint ignores anything placed in the last
+    # 3 minutes, so a payment is picked up roughly 3-18 minutes after it lands
+    # if neither the callback nor a webhook got there first.
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  # Two sweeps at once would verify the same references and could both reach
+  # recordPaystackPayment for one order. That function now claims the row
+  # before creating a deal, so a race is survivable — but queueing runs keeps
+  # it from being exercised. Do NOT set cancel-in-progress.
+  group: reconcile-payments
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify pending Paystack orders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          RECONCILE_URL: ${{ vars.RECONCILE_URL || 'https://novelsolarweb.vercel.app/api/admin/reconcile-payments' }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CRON_SECRET}" ]; then
+            echo "::error::CRON_SECRET repository secret is not set — the endpoint will answer 401."
+            exit 1
+          fi
+
+          # Up to 25 orders, one Paystack call each.
+          body=$(mktemp)
+          status=$(curl -sS -o "$body" -w '%{http_code}' --max-time 120 \
+            -X POST "$RECONCILE_URL" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H 'Content-Type: application/json' \
+            -d '{}')
+
+          echo "HTTP $status"
+          cat "$body"
+          echo
+
+          if [ "$status" != "200" ]; then
+            echo "::error::Reconcile endpoint returned HTTP $status"
+            exit 1
+          fi
+
+          # A 200 means the handler ran, not that it worked. The envelope
+          # carries the outcome — same lesson as the product sync.
+          if ! grep -q '"success":true' "$body"; then
+            echo "::error::Reconcile endpoint returned 200 but not success:true"
+            exit 1
+          fi
+
+          checked=$(sed -n 's/.*"checked":\([0-9]*\).*/\1/p' "$body")
+          confirmed=$(sed -n 's/.*"confirmed":\([0-9]*\).*/\1/p' "$body")
+          errors=$(sed -n 's/.*"errors":\([0-9]*\).*/\1/p' "$body")
+
+          if [ "${checked:-0}" -eq 0 ]; then
+            echo "::notice::Nothing pending — no orders awaiting payment."
+            exit 0
+          fi
+
+          echo "::notice::Checked ${checked}, confirmed ${confirmed:-0}, errors ${errors:-0}."
+
+          # A payment found here is a payment the webhook and callback both
+          # missed. Normal for this setup, but worth seeing in the run list.
+          if [ "${confirmed:-0}" -gt 0 ]; then
+            echo "::warning::${confirmed} paid order(s) were confirmed only by this sweep."
+          fi
+
+          # One failure is a blip; every check failing is Paystack unreachable
+          # or the secret key rejected, and it will not fix itself.
+          if [ "${errors:-0}" -gt 0 ] && [ "${errors:-0}" -eq "${checked:-0}" ]; then
+            echo "::error::Every verification failed (${errors}). Check PAYSTACK_SECRET_KEY and Paystack's status."
+            exit 1
+          fi
+
+          if [ "${errors:-0}" -gt 0 ]; then
+            echo "::warning::${errors} verification(s) failed and will be retried next run."
+          fi
