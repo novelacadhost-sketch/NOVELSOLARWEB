@@ -111,6 +111,10 @@ export default defineNuxtConfig({
     // Shared secret for the supplier photo-review tool. Unset = the tool is
     // off, which is why it has no default: staging sets it, nowhere else does.
     photoReviewToken: process.env.PHOTO_REVIEW_TOKEN || '',
+    // Shared secret the WooCommerce order bridge signs with. Unset = the
+    // bridge endpoint refuses every order, which is the right default: it
+    // would otherwise accept unsigned ones.
+    wooBridgeSecret: process.env.WOO_BRIDGE_SECRET || '',
     public: {
       // Safe to ship: Paystack's public key is designed for the browser.
       // The SECRET key must never appear here.

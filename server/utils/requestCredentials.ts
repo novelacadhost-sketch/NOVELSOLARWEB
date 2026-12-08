@@ -47,12 +47,17 @@ export const ANONYMOUS_WRITE_PATHS = new Set([
   '/api/stock-request',
 ])
 
-const SIGNED_CALLBACK_PATHS = new Set(['/api/bitrix/handler', '/api/payments/paystack/webhook'])
+const SIGNED_CALLBACK_PATHS = new Set([
+  '/api/bitrix/handler',
+  '/api/payments/paystack/webhook',
+  '/api/woocommerce/order',
+])
 
 /**
  * Server-to-server callbacks that prove themselves another way, and so skip
  * both rate limiting and CSRF: Bitrix's handler checks a shared token, the
- * Paystack webhook checks an HMAC signature over the body.
+ * Paystack webhook and the WooCommerce order bridge check an HMAC signature
+ * over the body.
  *
  * Matched on the path without its query, and exactly. The check used to be
  * `event.path.includes('webhook')` on the full URL, so appending `?webhook`

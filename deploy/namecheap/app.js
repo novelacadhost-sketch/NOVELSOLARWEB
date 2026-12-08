@@ -40,6 +40,9 @@ const RUNTIME_NAMES = {
   // Supplier photo-review tool. Staging is the only host it answers on, so
   // this is the only place the token is ever set.
   PHOTO_REVIEW_TOKEN: 'NUXT_PHOTO_REVIEW_TOKEN',
+  // Shared secret the WooCommerce order bridge signs with. Unset = the bridge
+  // endpoint refuses every order, so WordPress sales stop reaching Bitrix.
+  WOO_BRIDGE_SECRET: 'NUXT_WOO_BRIDGE_SECRET',
   PAYSTACK_PUBLIC_KEY: 'NUXT_PUBLIC_PAYSTACK_PUBLIC_KEY',
   // @nuxtjs/supabase: public.supabase.key and supabase.secretKey.
   NUXT_PUBLIC_SUPABASE_ANON_KEY: 'NUXT_PUBLIC_SUPABASE_KEY',
