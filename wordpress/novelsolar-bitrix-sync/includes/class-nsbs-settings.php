@@ -34,6 +34,10 @@ class NSBS_Settings {
 			'zero_price'       => 'skip',    // skip | import
 			'on_removed'       => 'draft',   // draft | trash | leave
 			'skip_services'    => 'yes',
+			// Off by default. Switching it on moves every product into the
+			// website's categories on the next sync, which rewrites the shop's
+			// whole taxonomy and should be a deliberate click.
+			'group_categories' => 'no',
 			'enabled'          => 'yes',
 		);
 	}
@@ -88,7 +92,7 @@ class NSBS_Settings {
 		// run half-applied; below 5 the chain takes longer than the cron window.
 		$clean['batch_size'] = max( 5, min( 100, $batch ?: $defaults['batch_size'] ) );
 
-		foreach ( array( 'import_images', 'set_sku', 'skip_services', 'enabled', 'auto_publish' ) as $flag ) {
+		foreach ( array( 'import_images', 'set_sku', 'skip_services', 'enabled', 'auto_publish', 'group_categories' ) as $flag ) {
 			$clean[ $flag ] = ! empty( $input[ $flag ] ) ? 'yes' : 'no';
 		}
 

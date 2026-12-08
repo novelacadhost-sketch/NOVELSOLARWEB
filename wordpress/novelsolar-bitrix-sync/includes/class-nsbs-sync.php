@@ -27,6 +27,9 @@ class NSBS_Sync {
 	private static $instance = null;
 	private $term_cache = array();
 
+	/** Lazily loaded from includes/category-map.php; null until first use. */
+	private $category_map = null;
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -315,6 +318,11 @@ class NSBS_Sync {
 			isset( $row['description'] ) ? $row['description'] : '',
 			isset( $row['gallery_urls'] ) ? $row['gallery_urls'] : array(),
 			$publishable,
+			// Same reason as $publishable above: the category a product lands in
+			// changes with this setting, and a product skipped by hash never
+			// reaches resolve_term(). Without this, switching grouping on would
+			// leave all 1,400-odd products on their old terms indefinitely.
+			NSBS_Settings::is( 'group_categories' ),
 		) ) );
 
 		if ( $existing_id && get_post_meta( $existing_id, NSBS_META_HASH, true ) === $hash ) {
@@ -528,10 +536,51 @@ class NSBS_Sync {
 
 	// -- categories ----------------------------------------------------------
 
+	/**
+	 * The shop category a Bitrix section belongs to.
+	 *
+	 * WooCommerce was being given section names raw, which is why the store has
+	 * "Inverter", "Inverters", "Hybrid Inverter" and "Power Inverter" as four
+	 * categories splitting one search term between them. The website has always
+	 * collapsed them; this applies the same map so both shops read the same.
+	 *
+	 * An unlisted section falls to Accessories exactly as it does on the
+	 * website, so a newly added Bitrix section is never category-less. Excluded
+	 * sections (services) keep their own name instead, since sweeping jobs-to-
+	 * quote into a merchandise category would be worse than leaving them apart.
+	 */
+	private function group_name_for_section( $section ) {
+		if ( null === $this->category_map ) {
+			$file = NSBS_DIR . 'includes/category-map.php';
+			$map  = file_exists( $file ) ? require $file : array();
+			$this->category_map = is_array( $map ) ? $map : array();
+		}
+		if ( empty( $this->category_map['sections'] ) ) {
+			return $section;
+		}
+
+		$key = strtolower( trim( (string) $section ) );
+		if ( '' === $key ) {
+			return $section;
+		}
+		if ( ! empty( $this->category_map['excluded'] ) && in_array( $key, (array) $this->category_map['excluded'], true ) ) {
+			return $section;
+		}
+		if ( isset( $this->category_map['sections'][ $key ] ) ) {
+			return $this->category_map['sections'][ $key ];
+		}
+
+		return isset( $this->category_map['fallback'] ) ? $this->category_map['fallback'] : $section;
+	}
+
 	private function resolve_term( array $row ) {
 		$name = trim( (string) ( isset( $row['section_name'] ) ? $row['section_name'] : '' ) );
 		if ( '' === $name ) {
 			return 0;
+		}
+
+		if ( NSBS_Settings::is( 'group_categories' ) ) {
+			$name = $this->group_name_for_section( $name );
 		}
 
 		if ( isset( $this->term_cache[ $name ] ) ) {
@@ -554,7 +603,10 @@ class NSBS_Sync {
 		}
 
 		$id = (int) $created['term_id'];
-		if ( ! empty( $row['section_id'] ) ) {
+		// Only meaningful when the term IS the section. A grouped term covers
+		// several sections, so stamping it with whichever one happened to
+		// create it would be a lie that outlives the run.
+		if ( ! empty( $row['section_id'] ) && ! NSBS_Settings::is( 'group_categories' ) ) {
 			update_term_meta( $id, '_nsbs_section_id', (string) $row['section_id'] );
 		}
 		$this->term_cache[ $name ] = $id;

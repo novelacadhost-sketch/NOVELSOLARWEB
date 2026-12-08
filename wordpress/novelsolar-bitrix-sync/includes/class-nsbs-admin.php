@@ -357,6 +357,28 @@ class NSBS_Admin {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row">Product categories</th>
+						<td>
+							<label>
+								<input type="checkbox" name="group_categories" value="1" <?php checked( $s['group_categories'], 'yes' ); ?>>
+								Group them the way the website does
+							</label>
+							<p class="description">
+								Bitrix sections arrive one-for-one, so the shop ends up with
+								<em>Inverter</em>, <em>Inverters</em>, <em>Hybrid Inverter</em> and
+								<em>Power Inverter</em> as four separate categories competing for the
+								same search &mdash; where novelsolar.com shows a single
+								<strong>Inverters</strong>. With this on, the shop uses the website's
+								grouping instead: <strong>25 sections become 12 categories</strong>,
+								and a section nobody has placed yet lands in Accessories.<br>
+								The next sync re-files <strong>every</strong> product, so expect one
+								long run. Your old categories are <em>not</em> deleted &mdash; they are
+								simply left empty, so any category descriptions you wrote are still
+								there if you switch back.
+							</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row">Products with no price</th>
 						<td>
 							<select name="zero_price">

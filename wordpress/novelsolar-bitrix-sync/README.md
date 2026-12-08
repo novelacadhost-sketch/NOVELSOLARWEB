@@ -60,6 +60,34 @@ on the sale. The Nuxt site re-checks stock live against Bitrix at checkout;
 WooCommerce has no such check, so a WooCommerce order placed against a stale
 figure can still oversell.
 
+## Categories
+
+Bitrix sections arrive one-for-one by default, which is how the shop ended up
+with **Inverter**, **Inverters**, **Hybrid Inverter** and **Power Inverter** as
+four categories splitting one search term between them — where novelsolar.com
+shows a single **Inverters**.
+
+Switch on **Group them the way the website does** and the shop uses the site's
+own grouping instead: **25 Bitrix sections become 12 categories**. A section
+nobody has placed yet lands in Accessories, exactly as on the website, so a new
+Bitrix section is never category-less. Services keep their own name rather than
+being swept in with merchandise.
+
+It is off by default, because switching it on rewrites the taxonomy of a live
+shop. The setting is part of each product's content hash — the same trick
+auto-publish uses — so flipping it re-files every product on the next sync
+instead of leaving them on their old terms until each happens to change for
+some other reason. Expect one long run.
+
+**Your old categories are not deleted**, only emptied. Any category descriptions
+you wrote are still there, and switching back restores the products to them.
+
+The map is **generated**, not transcribed: `includes/category-map.php` comes
+from `shared/productCategories.ts`, the file the website reads, via
+`node scripts/generate-wp-category-map.mjs`. `--check` fails if the committed
+copy has gone stale, so adding a Bitrix section cannot silently leave the two
+shops disagreeing.
+
 ## Install
 
 1. Copy the `novelsolar-bitrix-sync` folder into `wp-content/plugins/`, or upload
