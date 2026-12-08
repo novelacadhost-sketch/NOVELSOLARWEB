@@ -48,6 +48,7 @@ clean-error.txt
 # Local status / scratch notes
 status.md
 CLAUDE.md
+context.md
 server/scratch
 
 # one-off migration scripts (image upload) — kept locally, not tracked
