@@ -76,12 +76,7 @@ const props = withDefaults(defineProps<Props>(), {
   showRetry: false,
   showBack: true,
   showSearch: false,
-  quickLinks: () => [
-    { label: 'Shop Products', to: '/products' },
-    { label: 'Solar Calculator', to: '/calculator' },
-    { label: 'Get a Quote', to: '/quote' },
-    { label: 'Contact Us', to: '/contact' },
-  ],
+  quickLinks: () => [],
 })
 
 const searchQuery = ref('')

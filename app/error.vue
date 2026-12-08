@@ -5,11 +5,8 @@
     :message="description"
     :show-retry="statusCode !== 404"
     :show-back="statusCode === 404"
-    :show-search="statusCode === 404"
-    :quick-links="quickLinks"
     @retry="handleRetry"
     @back="handleBack"
-    @search="handleSearch"
   />
 </template>
 
@@ -23,13 +20,6 @@ const props = defineProps({
 
 const router = useRouter()
 const statusCode = computed(() => props.error?.statusCode || 500)
-const quickLinks = [
-  { label: 'Shop Products', to: '/products' },
-  { label: 'Solar Calculator', to: '/calculator' },
-  { label: 'Get a Quote', to: '/quote' },
-  { label: 'Contact Us', to: '/contact' },
-]
-
 const title = computed(() => {
   if (statusCode.value === 404) return 'Page Not Found'
   if (statusCode.value >= 500) return 'We Hit a Temporary Problem'
@@ -41,7 +31,7 @@ const description = computed(() => {
     return (
       props.error?.statusMessage ||
       props.error?.message ||
-      'The page you requested is unavailable. Search the catalog or head back to a main section.'
+      'The page you requested is unavailable.'
     )
   }
 
@@ -63,10 +53,6 @@ const handleBack = () => {
   }
 
   clearError({ redirect: '/' })
-}
-
-const handleSearch = (query: string) => {
-  clearError({ redirect: `/products?search=${encodeURIComponent(query)}` })
 }
 
 useSeoMeta({
