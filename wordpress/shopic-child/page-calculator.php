@@ -13,53 +13,9 @@ require_once __DIR__ . '/inc/ns-calc-catalog.php';
 // Inverters and batteries, sized from the live catalogue, for the "core components only" block.
 $ns_components = ns_calc_component_catalog();
 
-/*
- * Complete-package ladder. These ids are hand-picked because a bundle's watts and
- * kWh are not derivable from its name. A product deleted from WooCommerce simply
- * drops out below, so check this list before deleting one: ids 9957, 9048 and 9449
- * were removed here after their products went, which is why the smallest rung is
- * now 900 W. Loads under that are answered by the core-components block instead.
- */
-$ns_catalog = array();
-if ( function_exists( 'wc_get_product' ) ) {
-	$candidate_specs = array(
-		array( 'id' => 8595,  'max_w' => 900,   'kwh' => 2.4,  'type' => 'Complete Solar System (Tubular)' ),
-		array( 'id' => 8627,  'max_w' => 1500,  'kwh' => 2.5,  'type' => 'Complete Solar System (Lithium)' ),
-		array( 'id' => 11386, 'max_w' => 2000,  'kwh' => 1.0,  'type' => 'Solar Generator' ),
-		array( 'id' => 8605,  'max_w' => 1600,  'kwh' => 4.8,  'type' => 'Complete Solar System (Tubular)' ),
-		array( 'id' => 8637,  'max_w' => 2000,  'kwh' => 2.5,  'type' => 'Complete Solar System (Lithium)' ),
-		array( 'id' => 8607,  'max_w' => 2200,  'kwh' => 4.8,  'type' => 'Complete Solar System (Tubular)' ),
-		array( 'id' => 8639,  'max_w' => 3200,  'kwh' => 5.0,  'type' => 'Complete Solar System (Lithium)' ),
-		array( 'id' => 8642,  'max_w' => 3200,  'kwh' => 7.5,  'type' => 'Complete Solar System (Lithium)' ),
-		array( 'id' => 9451,  'max_w' => 3600,  'kwh' => 8.0,  'type' => 'All-in-One Solar Generator' ),
-		array( 'id' => 8609,  'max_w' => 3600,  'kwh' => 9.6,  'type' => 'Complete Solar System (Tubular)' ),
-		array( 'id' => 8611,  'max_w' => 4200,  'kwh' => 9.6,  'type' => 'Complete Solar System (Tubular)' ),
-		array( 'id' => 8645,  'max_w' => 4200,  'kwh' => 10.0, 'type' => 'Complete Solar System (Lithium)' ),
-		array( 'id' => 8617,  'max_w' => 5200,  'kwh' => 14.4, 'type' => 'Complete Solar System (Tubular)' ),
-		array( 'id' => 8647,  'max_w' => 7200,  'kwh' => 15.0, 'type' => 'Complete Solar System (Lithium)' ),
-		array( 'id' => 8613,  'max_w' => 6500,  'kwh' => 19.2, 'type' => 'Complete Solar System (Tubular)' ),
-		array( 'id' => 8615,  'max_w' => 8500,  'kwh' => 19.2, 'type' => 'Complete Solar System (Tubular)' ),
-		array( 'id' => 8651,  'max_w' => 12000, 'kwh' => 15.0, 'type' => 'Complete Solar System (Lithium)' ),
-		array( 'id' => 8649,  'max_w' => 12000, 'kwh' => 17.5, 'type' => 'Complete Solar System (Lithium)' ),
-	);
-
-	foreach ( $candidate_specs as $spec ) {
-		$product = wc_get_product( $spec['id'] );
-		if ( ! $product || 'publish' !== $product->get_status() || ! $product->is_in_stock() ) {
-			continue;
-		}
-		$price = (float) $product->get_price();
-		$ns_catalog[] = array(
-			'id'    => $spec['id'],
-			'title' => $product->get_name(),
-			'url'   => get_permalink( $spec['id'] ),
-			'price' => $price,
-			'maxW'  => $spec['max_w'],
-			'kwh'   => $spec['kwh'],
-			'type'  => $spec['type'],
-		);
-	}
-}
+// Complete packages, also from the live catalogue. This was 21 hand-written
+// post ids until 2026-12-09; see inc/ns-calc-catalog.php for why it is not.
+$ns_catalog = ns_calc_package_catalog();
 
 get_header();
 ?>

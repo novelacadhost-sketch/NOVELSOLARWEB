@@ -254,3 +254,270 @@ function ns_calc_component_catalog() {
 		'batteries' => $batteries,
 	);
 }
+
+/* -------------------------------------------------------------------------
+ * Complete packages.
+ *
+ * These were 21 WooCommerce post ids written by hand, which is how three of
+ * them came to point at deleted products and how the storage figures drifted
+ * away from what the bundles actually contain. They are read from the
+ * catalogue instead.
+ *
+ * Two sources, in order of trust:
+ *   1. the product NAME, which states the inverter rating on every bundle and
+ *      the pack size on the lithium ones ("3.2KW ... (5KWH LFP)");
+ *   2. the "Components:" table in the description, which lists the battery and
+ *      its quantity ("230Ah NovelSolar Tubular Battery 4") -- the only place a
+ *      tubular bundle's storage is written down.
+ *
+ * A bundle that yields neither is left out rather than guessed at.
+ * ---------------------------------------------------------------------- */
+
+define( 'NS_CALC_MIN_PACKAGE_KWH', 0.3 );
+define( 'NS_CALC_MIN_PACKAGE_W', 100 );
+
+/**
+ * Titles that look like a package. Checked against the NAME only, so a passing
+ * mention in a description cannot pull an accessory in.
+ */
+function ns_calc_package_name_patterns() {
+	return array( 'COMPLETE SOLAR', 'SOLAR GENERATOR', 'ALL IN ONE', 'ALL-IN-ONE', 'POWER STATION', 'SOLAR KIT', 'POWER TANK' );
+}
+
+/**
+ * Names that match a pattern above but are not a package: spare packs sold for
+ * an all-in-one, and streetlights, which are "all in one" in a different sense.
+ */
+function ns_calc_package_name_excludes() {
+	return array( 'BATTERY', 'STREETLIGHT', 'EXPANSION', 'EXTRA' );
+}
+
+/**
+ * Whether a product name looks like a complete package.
+ *
+ * @param string $name Product name.
+ * @return bool
+ */
+function ns_calc_looks_like_package( $name ) {
+	$text = ns_calc_normalise_name( $name );
+
+	foreach ( ns_calc_package_name_excludes() as $bad ) {
+		if ( false !== strpos( $text, $bad ) ) {
+			return false;
+		}
+	}
+	foreach ( ns_calc_package_name_patterns() as $pattern ) {
+		if ( false !== strpos( $text, $pattern ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Continuous watts a package supports, from its leading rating.
+ *
+ * KVA is apparent power and is derated at 0.8 power factor; kW already states
+ * real power. The old table used roughly 0.85, so these figures are slightly
+ * lower, which moves a given load onto the next bundle up rather than down.
+ *
+ * @param string $name Product name.
+ * @return float|null
+ */
+function ns_calc_package_watts( $name ) {
+	if ( ! preg_match( '/(\d+(?:\.\d+)?)\s*(KVA|KW|VA|W)\b/', ns_calc_normalise_name( $name ), $m ) ) {
+		return null;
+	}
+	$value = (float) $m[1];
+
+	if ( 'KVA' === $m[2] ) {
+		return $value * 1000 * 0.8;
+	}
+	if ( 'VA' === $m[2] ) {
+		return $value * 0.8;
+	}
+	if ( 'KW' === $m[2] ) {
+		return $value * 1000;
+	}
+	return $value;
+}
+
+/**
+ * Usable-capacity figure of a package, in kWh.
+ *
+ * @param string $name        Product name.
+ * @param string $description Product description, tags already stripped.
+ * @return float|null
+ */
+function ns_calc_package_kwh( $name, $description ) {
+	// 1. The name, where the lithium bundles and the all-in-ones state the pack.
+	if ( preg_match( '/(\d+(?:\.\d+)?)\s*(KWH|WH)\b/', ns_calc_normalise_name( $name ), $m ) ) {
+		$value = (float) $m[1];
+		return ( 'KWH' === $m[2] ) ? $value : $value / 1000;
+	}
+
+	$text = ns_calc_normalise_name( $description );
+
+	// 2. The components table, which is where a tubular bundle's batteries are.
+	$start = strpos( $text, 'COMPONENTS:' );
+	if ( false !== $start ) {
+		$end   = strpos( $text, 'TECHNICAL FEATURES', $start );
+		$table = ( false === $end ) ? substr( $text, $start ) : substr( $text, $start, $end - $start );
+
+		if ( preg_match( '/(\d+(?:\.\d+)?)\s*KWH\b[A-Z \/()+.-]*?BATTERY\s+(\d+)\b/', $table, $m ) ) {
+			return (float) $m[1] * (int) $m[2];
+		}
+		if ( preg_match( '/(\d+(?:\.\d+)?)\s*AH\s*(?:\/\s*(\d+(?:\.\d+)?)\s*V)?[A-Z \/()+.-]*?BATTERY\s+(\d+)\b/', $table, $m ) ) {
+			$volts = ( '' !== $m[2] ) ? (float) $m[2] : 12.0;
+			return (float) $m[1] * $volts * (int) $m[3] / 1000;
+		}
+	}
+
+	// 3. A power station is its own battery, so its size sits in the prose.
+	if ( preg_match( '/(\d+(?:\.\d+)?)\s*KWH\b[A-Z0-9 \/()+.-]{0,24}?BATTERY/', $text, $m ) ) {
+		return (float) $m[1];
+	}
+	return null;
+}
+
+/**
+ * How the package is described in the recommendation list.
+ *
+ * @param string $name        Product name.
+ * @param string $description Product description.
+ * @return string
+ */
+function ns_calc_package_type( $name, $description ) {
+	$title = ns_calc_normalise_name( $name );
+	$text  = $title . ' ' . substr( ns_calc_normalise_name( $description ), 0, 900 );
+
+	$chemistry = '';
+	if ( false !== strpos( $text, 'TUBULAR' ) ) {
+		$chemistry = 'Tubular';
+	} elseif ( false !== strpos( $text, 'LFP' ) || false !== strpos( $text, 'LIFEPO' ) || false !== strpos( $text, 'LITHIUM' ) ) {
+		$chemistry = 'Lithium';
+	} elseif ( false !== strpos( $text, 'DRY CELL' ) ) {
+		$chemistry = 'Dry Cell';
+	}
+
+	if ( false !== strpos( $title, 'COMPLETE SOLAR' ) ) {
+		return $chemistry ? 'Complete Solar System (' . $chemistry . ')' : 'Complete Solar System';
+	}
+	if ( false !== strpos( $title, 'POWER STATION' ) ) {
+		return 'Portable Power Station';
+	}
+	if ( false !== strpos( $title, 'SOLAR KIT' ) ) {
+		return 'Solar Kit';
+	}
+	return $chemistry ? 'Solar Generator (' . $chemistry . ')' : 'Solar Generator';
+}
+
+/**
+ * Load rating and storage of one package.
+ *
+ * @param string $name        Product name.
+ * @param string $description Product description, tags already stripped.
+ * @return array|null { max_w, kwh, type } or null when the product does not say.
+ */
+function ns_calc_parse_package( $name, $description ) {
+	if ( ! ns_calc_looks_like_package( $name ) ) {
+		return null;
+	}
+
+	$watts = ns_calc_package_watts( $name );
+	$kwh   = ns_calc_package_kwh( $name, $description );
+	if ( null === $watts || null === $kwh ) {
+		return null;
+	}
+	if ( $watts < NS_CALC_MIN_PACKAGE_W || $kwh < NS_CALC_MIN_PACKAGE_KWH ) {
+		return null;
+	}
+
+	return array(
+		'max_w' => (int) round( $watts ),
+		'kwh'   => round( $kwh, 2 ),
+		'type'  => ns_calc_package_type( $name, $description ),
+	);
+}
+
+/**
+ * Published, in-stock products whose title looks like a package.
+ *
+ * Matched on post_title in one query rather than by category: the bundles sit
+ * across several categories and at least one ("12KW Complete Solar System") is
+ * not in the lithium bundle category at all, while the categories themselves
+ * hold plenty of products that are not packages.
+ *
+ * @return WC_Product[]
+ */
+function ns_calc_package_products() {
+	global $wpdb;
+
+	if ( ! function_exists( 'wc_get_product' ) || ! isset( $wpdb ) ) {
+		return array();
+	}
+
+	$clauses = array();
+	$values  = array();
+	foreach ( ns_calc_package_name_patterns() as $pattern ) {
+		$clauses[] = 'post_title LIKE %s';
+		$values[]  = '%' . $wpdb->esc_like( $pattern ) . '%';
+	}
+
+	$sql = "SELECT ID FROM {$wpdb->posts}
+		WHERE post_type = 'product' AND post_status = 'publish'
+		AND ( " . implode( ' OR ', $clauses ) . ' )
+		ORDER BY ID ASC';
+
+	$ids = $wpdb->get_col( $wpdb->prepare( $sql, $values ) ); // phpcs:ignore WordPress.DB
+	if ( ! $ids ) {
+		return array();
+	}
+
+	$products = array();
+	foreach ( $ids as $id ) {
+		$product = wc_get_product( (int) $id );
+		if ( $product && 'publish' === $product->get_status() && $product->is_in_stock() ) {
+			$products[] = $product;
+		}
+	}
+	return $products;
+}
+
+/**
+ * Complete packages the calculator can recommend, smallest first.
+ *
+ * @return array
+ */
+function ns_calc_package_catalog() {
+	$packages = array();
+
+	foreach ( ns_calc_package_products() as $product ) {
+		$description = wp_strip_all_tags( $product->get_description() );
+		$spec        = ns_calc_parse_package( $product->get_name(), $description );
+		if ( ! $spec ) {
+			continue;
+		}
+		$packages[] = array(
+			'id'    => $product->get_id(),
+			'title' => $product->get_name(),
+			'url'   => get_permalink( $product->get_id() ),
+			'price' => (float) $product->get_price(),
+			'maxW'  => $spec['max_w'],
+			'kwh'   => $spec['kwh'],
+			'type'  => $spec['type'],
+		);
+	}
+
+	usort(
+		$packages,
+		function ( $a, $b ) {
+			if ( $a['maxW'] === $b['maxW'] ) {
+				return ( $a['kwh'] === $b['kwh'] ) ? ( $a['price'] <=> $b['price'] ) : ( $a['kwh'] <=> $b['kwh'] );
+			}
+			return $a['maxW'] <=> $b['maxW'];
+		}
+	);
+
+	return $packages;
+}
