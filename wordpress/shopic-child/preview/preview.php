@@ -170,6 +170,11 @@ function nsp_preview_locate_template( $template, $template_name, $template_path 
 }
 
 /**
+ * Stock wording: In stock / Low stock / Out of stock, never a number.
+ */
+require_once NSP_PREVIEW_DIR . '/stock.php';
+
+/**
  * body.novel-preview, so preview CSS can scope itself and nothing leaks if a
  * rule is ever copied into the live stylesheet by accident.
  */

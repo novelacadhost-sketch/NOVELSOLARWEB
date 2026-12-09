@@ -73,6 +73,10 @@ being served your own stale copy.
 ## Adding work
 
 - **CSS** goes in `style.css`, every rule scoped to `.novel-preview`.
+- **PHP** goes in its own file beside `preview.php`, required from it, and
+  every filter must no-op unless `nsp_preview_active()`. `stock.php` is the
+  pattern: it rewords the availability line and nothing else changes for a
+  customer until this folder goes live.
 - **WooCommerce templates** go in `woocommerce/`, mirroring the plugin's own
   paths (e.g. `woocommerce/content-product.php`). A template that is not here
   falls through to the normal theme/plugin lookup, which is what keeps this
@@ -83,4 +87,6 @@ being served your own stale copy.
 1. Move the CSS rules into `shopic-child/style.css`, dropping the
    `.novel-preview` prefix.
 2. Move `preview/woocommerce/` up to `shopic-child/woocommerce/`.
+3. Move the PHP out of `preview/*.php` into `functions.php`, dropping the
+   `nsp_preview_active()` guard at the top of each filter.
 3. Delete the `require_once` line and this folder.

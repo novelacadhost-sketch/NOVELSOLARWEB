@@ -168,6 +168,14 @@
 	color: #16a34a;
 }
 
+/* Low stock cannot be read from the markup WooCommerce writes — the quantity
+   is not in it — so preview/stock.php adds this class. */
+.novel-preview ul.products li.product.novel-low-stock .product-transition::before {
+	content: "LOW STOCK";
+	background: #fffbeb;
+	color: #b45309;
+}
+
 .novel-preview ul.products li.product.outofstock .product-transition::before {
 	content: "OUT OF STOCK";
 	background: #fef2f2;
@@ -220,7 +228,278 @@
 
 /* --------------------------------------------------------------------------
  * Single product
+ *
+ * Measured first, as with the cards. Already right in the child theme and so
+ * not restated: the price is #002888, the Add to cart button is #002888, the
+ * title is slate-900.
+ *
+ * Three things were wrong, in order of how much they cost.
+ *
+ * 1. The photo is shown at its own aspect ratio. Most of this catalogue is
+ *    portrait (the one measured is 600x900), so the image column ran 818px
+ *    tall and pushed the price and the buy button below the fold. The Nuxt
+ *    page letterboxed every photo into a square, which is also what the
+ *    shop cards now do, so a product looks the same in both places.
+ * 2. The price was 22px, smaller than the product title and barely louder
+ *    than the body text. On the Nuxt page it was the second thing you saw.
+ * 3. "3 IN STOCK" was white-on-green at 18px/800 in a 155x52 block, which
+ *    reads as the buy button and sits directly above the real one.
  * -------------------------------------------------------------------------- */
+
+/* The product page's own sidebar holds one widget, a search box, and the
+   header already carries a prominent search. Reclaiming its 300px takes the
+   summary column from 384px to roughly 600px, which is what makes room for
+   the price and the buy row. Floats, so width + display is all it takes. */
+.novel-preview.single-product .content-area {
+	width: 100%;
+}
+
+.novel-preview.single-product .widget-area {
+	display: none;
+}
+
+/* --- gallery ------------------------------------------------------------ */
+
+.novel-preview.single-product .woocommerce-product-gallery__image {
+	aspect-ratio: 1 / 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1rem;
+	box-sizing: border-box;
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 1rem;
+	overflow: hidden;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview.single-product .woocommerce-product-gallery__image > a,
+.novel-preview.single-product .woocommerce-product-gallery__image img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+/* --- stock -------------------------------------------------------------- */
+
+/* Two badges said the same thing: the theme's chip above the title, and
+   WooCommerce's availability line above the buy button. The chip goes, and
+   the availability line is the single badge — it is the one whose wording
+   preview/stock.php controls, so what it says and the colour it says it in
+   cannot drift apart.
+
+   The theme sets this element's colour and padding with !important, so the
+   sheet's priority-999 load order is not enough on its own. */
+.novel-preview.single-product .summary .inventory_status {
+	display: none;
+}
+
+.novel-preview.single-product .summary p.stock {
+	display: inline-flex;
+	align-items: center;
+	margin-bottom: 1rem;
+	padding: 0.25rem 0.75rem !important;
+	border: 1px solid transparent;
+	border-radius: 9999px;
+	background: none;
+	font-size: 0.75rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+/* The theme prepends an icon-font glyph here; it survives replacing the
+   element's text, so it is generated content, and it renders as a smiley
+   rather than the tick it is meant to be. */
+.novel-preview.single-product .summary p.stock::before {
+	content: none;
+}
+
+.novel-preview.single-product .summary p.stock.in-stock {
+	border-color: #dcfce7;
+	background: #f0fdf4;
+	color: #15803d !important;
+}
+
+.novel-preview.single-product .summary p.stock.low-stock {
+	border-color: #fef3c7;
+	background: #fffbeb;
+	color: #b45309 !important;
+}
+
+.novel-preview.single-product .summary p.stock.out-of-stock {
+	border-color: #fee2e2;
+	background: #fef2f2;
+	color: #dc2626 !important;
+}
+
+/* --- title and price ---------------------------------------------------- */
+
+.novel-preview.single-product .summary .product_title {
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+}
+
+.novel-preview.single-product .summary p.price {
+	font-size: 2.25rem;
+	font-weight: 900;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+@media (min-width: 1024px) {
+	.novel-preview.single-product .summary .product_title {
+		font-size: 2.25rem;
+	}
+
+	.novel-preview.single-product .summary p.price {
+		font-size: 2.75rem;
+	}
+}
+
+/* --- buy row ------------------------------------------------------------ */
+
+.novel-preview.single-product .summary form.cart {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: 0.75rem;
+}
+
+/* The theme puts margin: 10px 10px 0 0 on each of these, which in a flex row
+   adds to the gap rather than replacing it: 22px of spacing where 12 was
+   asked for, and 30px of width that pushed the wishlist button onto its own
+   line at 375px. The gap is the spacing now. */
+.novel-preview.single-product .summary form.cart > * {
+	margin: 0;
+}
+
+/* Two of the form's children render at 0x0 (a plugin's hidden-field holders)
+   but are still flex items, so each one claims a gap: 24px of the row spent
+   on nothing, which is what pushed the wishlist button to a second line at
+   375px even after the margins went. A hidden input still submits. */
+.novel-preview.single-product .summary form.cart > .form_field_sec,
+.novel-preview.single-product .summary form.cart > .wpa_hidden_field {
+	display: none;
+}
+
+/* Quantity, buy and wishlist share one row from 640px up. Left to wrap, the
+   buy button's flex-basis claims enough of the row to push the wishlist
+   button onto a line of its own, which the theme's own narrower buttons
+   never did. */
+@media (min-width: 640px) {
+	.novel-preview.single-product .summary form.cart {
+		flex-wrap: nowrap;
+	}
+}
+
+.novel-preview.single-product .summary form.cart .quantity {
+	/* The blanket margin reset above loses to the theme's own, more specific
+	   selector for this one element, which left it sitting 10px below the
+	   button beside it. */
+	margin: 0;
+	display: flex;
+	align-items: stretch;
+	height: 3.5rem;
+	border: 2px solid #f1f5f9;
+	border-radius: 1rem;
+	background: #f8fafc;
+	overflow: hidden;
+}
+
+.novel-preview.single-product .summary form.cart .quantity input {
+	height: 100%;
+	background: transparent;
+	border: none;
+	font-weight: 900;
+}
+
+.novel-preview.single-product .summary form.cart .single_add_to_cart_button {
+	flex: 1 1 8rem;
+	min-width: 0;
+	height: 3.5rem;
+	padding: 0 2rem;
+	border-radius: 1rem;
+	font-size: 1rem;
+	font-weight: 900;
+	box-shadow: 0 20px 25px -5px rgb(0 40 136 / 0.2), 0 8px 10px -6px rgb(0 40 136 / 0.2);
+	transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.novel-preview.single-product .summary form.cart .single_add_to_cart_button:hover {
+	transform: translateY(-2px);
+}
+
+/* The wishlist button is a sibling in the same flex row, so it has to be told
+   the new height or it sits 8px short against the button beside it. */
+.novel-preview.single-product .summary form.cart .woosw-btn {
+	flex: 0 0 auto;
+	height: 3.5rem;
+	width: 3.5rem;
+	border-radius: 1rem;
+}
+
+@media (min-width: 1024px) {
+	.novel-preview.single-product .summary form.cart .quantity,
+	.novel-preview.single-product .summary form.cart .single_add_to_cart_button,
+	.novel-preview.single-product .summary form.cart .woosw-btn {
+		height: 4rem;
+	}
+
+	.novel-preview.single-product .summary form.cart .woosw-btn {
+		width: 4rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.novel-preview.single-product .summary form.cart .single_add_to_cart_button {
+		transition: none;
+	}
+
+	.novel-preview.single-product .summary form.cart .single_add_to_cart_button:hover {
+		transform: none;
+	}
+}
+
+/* --- short description -------------------------------------------------- */
+
+/* Bitrix fills this with the spec list, so it is a run of bullets rather than
+   prose; give it the row rhythm the Nuxt spec table had. */
+.novel-preview.single-product .woocommerce-product-details__short-description ul {
+	margin: 0 0 1.5rem;
+	padding: 0;
+	list-style: none;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	overflow: hidden;
+}
+
+.novel-preview.single-product .woocommerce-product-details__short-description li {
+	margin: 0;
+	padding: 0.625rem 1rem;
+	border-bottom: 1px solid #e2e8f0;
+	color: #475569;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.novel-preview.single-product .woocommerce-product-details__short-description li:nth-child(odd) {
+	background: #f8fafc;
+}
+
+.novel-preview.single-product .woocommerce-product-details__short-description li:last-child {
+	border-bottom: 0;
+}
+
+/* --- tabs --------------------------------------------------------------- */
+
+.novel-preview.single-product .woocommerce-tabs ul.tabs li a {
+	font-size: 0.875rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
 
 /* --------------------------------------------------------------------------
  * Cart and checkout
