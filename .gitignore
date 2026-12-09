@@ -50,6 +50,7 @@ status.md
 CLAUDE.md
 context.md
 cutover.md
+docs-storefront/
 server/scratch
 
 # one-off migration scripts (image upload) — kept locally, not tracked

@@ -1,0 +1,53 @@
+/**
+ * Novel Solar — storefront preview stylesheet.
+ *
+ * Loaded at priority 999, after shopic, shopic-child and Elementor, and ONLY
+ * for a logged-in previewer. Scope every rule to .novel-preview so nothing
+ * here can affect the live site if a block is ever copied across by mistake.
+ *
+ * Tokens are NOT redefined here. shopic-child/style.css already sets
+ * --primary #002888, --primary_hover #1e3a8a, --secondary #ef4444 and
+ * --text #64748b, matched from the Nuxt storefront. Use those variables.
+ *
+ * Going live = move the rules that survive review into shopic-child/style.css
+ * (dropping the .novel-preview prefix) and delete them from here.
+ */
+
+/* --------------------------------------------------------------------------
+ * Focus ring
+ *
+ * The Nuxt storefront ringed focused controls in the site blue; shopic leaves
+ * the browser default, which is near-invisible on a dark button. Keyboard
+ * users and anyone tabbing through checkout need this, so it is first.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview a:focus-visible,
+.novel-preview button:focus-visible,
+.novel-preview input:focus-visible,
+.novel-preview select:focus-visible,
+.novel-preview textarea:focus-visible,
+.novel-preview [tabindex]:focus-visible {
+	outline: 2px solid var(--primary, #002888);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * Product cards
+ *
+ * Nothing here yet. The live child theme already carries a "Product Card
+ * Alignment" pass; measure against it before adding rules, rather than
+ * layering a second opinion on top.
+ * -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+ * Shop archive
+ * -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+ * Single product
+ * -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+ * Cart and checkout
+ * -------------------------------------------------------------------------- */
