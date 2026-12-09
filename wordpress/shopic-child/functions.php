@@ -1,0 +1,130 @@
+<?php
+/**
+ * Theme functions and definitions.
+ */
+// Add "Buy from Jumia" button under payment options
+add_action( 'woocommerce_review_order_after_payment', 'add_buy_from_jumia_button' );
+
+function add_buy_from_jumia_button() {
+    ?>
+    <div style="margin-top: 20px; text-align: center;">
+        <a href="https://www.jumia.com.ng/novelsolar-solution-center" 
+           class="button alt" 
+           style="background-color: #f68b1e; border-color: #f68b1e; color: #fff; padding: 12px 25px; border-radius: 5px; text-decoration: none;"
+           target="_blank" rel="noopener">
+            Click here to order from Our Jumia
+        </a>
+    </div>
+    <?php
+}
+
+/**
+ * SEO: Semantic heading hierarchy (H1/p) & fallback image alt attributes.
+ */
+add_filter( 'elementor/widget/render_content', 'ns_seo_fix_elementor_headings', 20, 2 );
+function ns_seo_fix_elementor_headings( $content, $widget ) {
+    if ( is_admin() || ! is_object( $widget ) || ! method_exists( $widget, 'get_name' ) ) {
+        return $content;
+    }
+    $name = $widget->get_name();
+
+    if ( $name === 'shopic-site-logo' && strpos( $content, 'site-title' ) !== false ) {
+        $content = preg_replace(
+            '/<h1(\s+class="site-title"[^>]*)>(.*?)<\/h1>/is',
+            '<p$1>$2</p>',
+            $content
+        );
+    }
+
+    $is_wc_archive = ( function_exists( 'is_shop' ) && is_shop() )
+        || ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() );
+
+    if ( $name === 'shopic-breadcrumb' && ! is_front_page() && ! is_singular() && ( $is_wc_archive || is_home() || is_archive() || is_search() ) ) {
+        $content = preg_replace(
+            '/<div(\s+class="shopic-woocommerce-title"[^>]*)>(.*?)<\/div>/is',
+            '<h1$1>$2</h1>',
+            $content,
+            1
+        );
+    }
+
+    return $content;
+}
+
+add_action( 'template_redirect', 'ns_seo_single_post_h1_buffer' );
+function ns_seo_single_post_h1_buffer() {
+    if ( is_admin() || ! is_singular( 'post' ) ) {
+        return;
+    }
+    ob_start( function( $html ) {
+        return preg_replace(
+            '/<h2(\s+class="[^"]*\bentry-title\b[^"]*")>(.*?)<\/h2>/is',
+            '<h1$1>$2</h1>',
+            $html,
+            1
+        );
+    } );
+}
+
+add_filter( 'wp_get_attachment_image_attributes', 'ns_seo_fallback_image_alt', 20, 3 );
+function ns_seo_fallback_image_alt( $attr, $attachment, $size ) {
+    if ( ! empty( $attr['alt'] ) ) {
+        return $attr;
+    }
+    global $product, $post;
+    $fallback = '';
+    if ( isset( $product ) && is_a( $product, 'WC_Product' ) ) {
+        $fallback = $product->get_name();
+    } elseif ( isset( $post ) && is_a( $post, 'WP_Post' ) && in_array( $post->post_type, array( 'product', 'post' ), true ) ) {
+        $fallback = get_the_title( $post->ID );
+    } elseif ( is_object( $attachment ) && ! empty( $attachment->post_parent ) && get_post_type( $attachment->post_parent ) === 'product' ) {
+        $fallback = get_the_title( $attachment->post_parent );
+    } elseif ( is_object( $attachment ) && ! empty( $attachment->post_title ) ) {
+        $title = $attachment->post_title;
+        if ( ! preg_match( '/^(IMG[_-]|WhatsApp|ChatGPT|Gemini_Generated|Untitled|\d+$)/i', $title ) ) {
+            $fallback = $title;
+        }
+    }
+    if ( $fallback !== '' ) {
+        $attr['alt'] = trim( wp_strip_all_tags( $fallback ) );
+    }
+    return $attr;
+}
+
+// 5. Suppress WooCommerce duplicate BreadcrumbList JSON-LD (Yoast outputs canonical BreadcrumbList)
+add_filter( 'woocommerce_structured_data_breadcrumblist', '__return_empty_array' );
+
+// 6. Performance: prevent plugins (e.g. novelsolar-fulfilment) from exposing the admin bar to guests
+add_filter( 'show_admin_bar', function( $show ) {
+    return is_user_logged_in() ? $show : false;
+}, 999 );
+
+// 7. Performance: disable lazy-loading on site logo & primary product hero image (LCP)
+add_filter( 'wp_get_attachment_image_attributes', function( $attr, $attachment, $size ) {
+    if ( is_admin() ) {
+        return $attr;
+    }
+    $cls = isset( $attr['class'] ) ? $attr['class'] : '';
+    $is_logo = ( strpos( $cls, 'custom-logo' ) !== false );
+    $is_product_hero = ( function_exists( 'is_product' ) && is_product()
+        && is_object( $attachment ) && (int) get_post_thumbnail_id() === (int) $attachment->ID
+        && strpos( $cls, 'wp-post-image' ) !== false );
+    if ( $is_logo || $is_product_hero ) {
+        if ( strpos( $cls, 'no-lazyload' ) === false ) {
+            $attr['class'] = trim( $cls . ' no-lazyload skip-lazy' );
+        }
+        unset( $attr['loading'] );
+        if ( $is_product_hero ) {
+            $attr['fetchpriority'] = 'high';
+        }
+    }
+    return $attr;
+}, 30, 3 );
+
+/**
+ * Storefront preview — in-progress styling for opted-in staff only.
+ * See preview/README.md. Delete this block to remove it entirely.
+ */
+if ( file_exists( __DIR__ . "/preview/preview.php" ) ) {
+    require_once __DIR__ . "/preview/preview.php";
+}

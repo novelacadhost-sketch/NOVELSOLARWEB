@@ -79,3 +79,7 @@ test-bitrix-download.js
 
 # Bulk product photos staged for upload to Bitrix (961 files, not part of the app)
 All Products/
+
+# Pulled from the live WordPress host; not ours to version
+wordpress/shopic-child/error_log
+wordpress/shopic-child/screenshot.jpg

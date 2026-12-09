@@ -1,0 +1,9 @@
+# Everything under wordpress/ is deployed to a Linux host, and the child theme
+# in particular is deployed by copying straight out of the working tree. With
+# core.autocrlf=true on Windows that would ship CRLF files, so pin LF here and
+# a scp round-trip stays byte-identical.
+* text eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.zip binary
