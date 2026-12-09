@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       NovelSolar Bitrix Sync
  * Description:       Keeps WooCommerce products in step with the NovelSolar Bitrix24 catalogue, via the Supabase product mirror.
- * Version:           1.4.1
+ * Version:           1.4.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            NovelSolar

@@ -406,7 +406,6 @@ class NSBS_Sync {
 		}
 
 		update_post_meta( $post_id, NSBS_META_ID, $bitrix_id );
-		update_post_meta( $post_id, NSBS_META_HASH, $hash );
 
 		// Record what is actually stored, re-read from WooCommerce rather than
 		// from what we passed in: WooCommerce normalises a price, and kses may
@@ -431,6 +430,15 @@ class NSBS_Sync {
 		if ( NSBS_Settings::is( 'import_images' ) && $this->apply_images( $post_id, $row ) ) {
 			$state['images'] = ( isset( $state['images'] ) ? $state['images'] : 0 ) + 1;
 		}
+
+		// The hash is written HERE, not next to the save, and the difference
+		// matters: it certifies "this product is fully up to date", and until
+		// the picture has actually landed that is not true. Written early, a
+		// failed or interrupted image download leaves the product marked done,
+		// so the next run skips it by hash and it never gets a picture — and
+		// with auto_publish on it can then never go live either. Which is
+		// exactly what happened to #11557 on 2026-12-09.
+		update_post_meta( $post_id, NSBS_META_HASH, $hash );
 
 		// Visibility is decided LAST, and publishing only once the picture is
 		// really on the product. Deciding earlier would publish a product whose
