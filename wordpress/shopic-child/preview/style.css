@@ -35,14 +35,188 @@
 /* --------------------------------------------------------------------------
  * Product cards
  *
- * Nothing here yet. The live child theme already carries a "Product Card
- * Alignment" pass; measure against it before adding rules, rather than
- * layering a second opinion on top.
+ * The child theme's "Product Card Alignment" pass already matches the Nuxt
+ * card on the things easiest to miss: 16px radius, a 1px #f3f4f6 border,
+ * white fill, slate-900 title and price. All measured before writing a line
+ * of this, so none of it is restated here.
+ *
+ * What is missing is the shape. shopic pads the whole card and drops a 250px
+ * image into the hole, so a square product photo sits in a 266x286 box with
+ * white on every side and no line between picture and words. The Nuxt card
+ * ran the image edge to edge in a square, divided by the same hairline as the
+ * card border. That is what makes a wall of them read as a grid rather than
+ * as floating text.
  * -------------------------------------------------------------------------- */
+
+/* Padding moves off the card and onto the caption so the image can go full
+   bleed; otherwise the aspect-ratio below is measured inside that padding. */
+.novel-preview ul.products li.product .product-block {
+	padding: 0;
+	overflow: hidden;
+	transition: box-shadow 0.3s ease;
+}
+
+.novel-preview ul.products li.product .product-transition {
+	aspect-ratio: 1 / 1;
+	height: auto;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.novel-preview ul.products li.product .product-image {
+	width: 100%;
+	height: 100%;
+	padding: 0.75rem;
+	box-sizing: border-box;
+}
+
+.novel-preview ul.products li.product .product-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	transition: transform 0.5s ease;
+}
+
+.novel-preview ul.products li.product .product-caption {
+	padding: 0.75rem;
+}
+
+@media (min-width: 640px) {
+	.novel-preview ul.products li.product .product-caption {
+		padding: 1.5rem;
+	}
+}
+
+/* shopic pins the hover action bar with a fixed `top`, a number that lined up
+   with the bottom of its 286px image box. A square box is a different height
+   at every card width, so that number now lands the bar across the middle of
+   the photo - and on a phone, where the theme shows it permanently, it covers
+   the product. Anchor it to the bottom and it follows the box. */
+.novel-preview ul.products li.product .group-action {
+	top: auto;
+	bottom: 0.75rem;
+}
+
+/* Hover: the card lifts, the photo grows inside its square, the title takes
+   the site blue. Shadow and scale are Tailwind's shadow-xl and scale-105, so
+   this matches the Nuxt card rather than approximating it. */
+/* The theme sets -webkit-line-clamp: 2 on a `display: flow-root` element,
+   where the property does nothing: a long name is cut by overflow:hidden
+   mid-letter instead of ellipsing. -webkit-box is what the property needs.
+   Three lines on a phone, two from 768 - the Nuxt card's line-clamp-3
+   md:line-clamp-2. Card heights stay uniform either way. */
+.novel-preview ul.products li.product .woocommerce-loop-product__title a {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+	transition: color 0.2s ease;
+}
+
+@media (min-width: 768px) {
+	.novel-preview ul.products li.product .woocommerce-loop-product__title a {
+		-webkit-line-clamp: 2;
+	}
+}
+
+.novel-preview ul.products li.product:hover .product-block {
+	box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+.novel-preview ul.products li.product:hover .product-image img {
+	transform: scale(1.05);
+}
+
+.novel-preview ul.products li.product:hover .woocommerce-loop-product__title a {
+	color: var(--primary, #002888);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.novel-preview ul.products li.product .product-block,
+	.novel-preview ul.products li.product .product-image img,
+	.novel-preview ul.products li.product .woocommerce-loop-product__title a {
+		transition: none;
+	}
+
+	.novel-preview ul.products li.product:hover .product-image img {
+		transform: none;
+	}
+}
+
+/* Stock badge.
+ *
+ * Driven by the class WooCommerce already puts on the <li>, so it states the
+ * real stock status and cannot drift from it. "Low stock" is deliberately
+ * absent: nothing in the markup carries a threshold, and a badge that guessed
+ * would be worse than none. That one needs a template override, not CSS. */
+.novel-preview ul.products li.product .product-transition::before {
+	position: absolute;
+	top: 1rem;
+	left: 1rem;
+	z-index: 2;
+	padding: 0.25rem 0.75rem;
+	border-radius: 0.375rem;
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.025em;
+	line-height: 1.25;
+	pointer-events: none;
+}
+
+.novel-preview ul.products li.product.instock .product-transition::before {
+	content: "IN STOCK";
+	background: #f0fdf4;
+	color: #16a34a;
+}
+
+.novel-preview ul.products li.product.outofstock .product-transition::before {
+	content: "OUT OF STOCK";
+	background: #fef2f2;
+	color: #dc2626;
+}
 
 /* --------------------------------------------------------------------------
  * Shop archive
+ *
+ * Two columns on a phone, three from 768, four from 1024 — the Nuxt grid
+ * (grid-cols-2 md:grid-cols-3 lg:grid-cols-4). shopic lays the loop out with
+ * flex-wrap, and its gutters are li padding pulled back by a negative margin
+ * on the ul, so the two have to move together or the row runs wide.
  * -------------------------------------------------------------------------- */
+
+.novel-preview ul.products {
+	margin-left: -0.375rem;
+	margin-right: -0.375rem;
+}
+
+/* shopic sizes the columns with `flex: 0 0 33.3333%`, not `width`, so a width
+   rule here loses however specific it is - flex-basis decides. Set flex. */
+.novel-preview ul.products li.product {
+	flex: 0 0 50%;
+	max-width: 50%;
+	padding-left: 0.375rem;
+	padding-right: 0.375rem;
+}
+
+@media (min-width: 768px) {
+	.novel-preview ul.products {
+		margin-left: -0.75rem;
+		margin-right: -0.75rem;
+	}
+
+	.novel-preview ul.products li.product {
+		flex: 0 0 33.3333%;
+		max-width: 33.3333%;
+		padding-left: 0.75rem;
+		padding-right: 0.75rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	.novel-preview ul.products li.product {
+		flex: 0 0 25%;
+		max-width: 25%;
+	}
+}
 
 /* --------------------------------------------------------------------------
  * Single product
