@@ -122,6 +122,68 @@ add_filter( 'wp_get_attachment_image_attributes', function( $attr, $attachment, 
 }, 30, 3 );
 
 /**
+ * Shop sidebar: list the merchandising categories only.
+ *
+ * product_cat holds 40+ terms and most are legacy — duplicates that differ by
+ * a single letter ("Charge Controller" beside "Charge Controllers"), brand
+ * folders, and catch-alls like "All Solar Product". Listing all of them makes
+ * the sidebar unreadable and splits one search across two URLs.
+ *
+ * These are the twelve the Nuxt shop used. shared/productCategories.ts in the
+ * NovelSolar repo is the merchandising decision; keep this list in step with
+ * it. Solar Solutions is the thirteenth and has no Nuxt equivalent: it is the
+ * parent of the complete-system bundles (tubular, lithium, Indian series,
+ * generator, sachet), which the Nuxt shop never sold.
+ *
+ * Matched on NAME, not id, for the reason recorded in that same file: these
+ * sections were once deleted from Bitrix and re-added, which gave every one of
+ * them a new id. Names survived that; ids did not. A name that stops resolving
+ * drops out of the list rather than breaking it.
+ */
+function novelsolar_shop_category_widget_args( $args ) {
+	$wanted = array(
+		'Solar Panels',
+		'Inverters',
+		'Batteries',
+		'Charge Controllers',
+		'Lighting',
+		'Appliances',
+		'Electrical Accessories',
+		'CCTV & Security',
+		'Solar Kits',
+		'Solar Pumps',
+		'Electric Mobility',
+		'Accessories',
+		'Solar Solutions',
+	);
+
+	$ids = array();
+	foreach ( $wanted as $name ) {
+		$term = get_term_by( 'name', $name, 'product_cat' );
+		if ( ! $term ) {
+			$term = get_term_by( 'name', htmlentities( $name, ENT_QUOTES, 'UTF-8' ), 'product_cat' );
+		}
+		if ( $term ) {
+			$ids[] = (int) $term->term_id;
+		}
+	}
+
+	// Never hand back an empty include: that would list every category again,
+	// which is the opposite of the failure you want from a curation filter.
+	if ( empty( $ids ) ) {
+		return $args;
+	}
+
+	$args['include']      = $ids;
+	$args['orderby']      = 'include';
+	$args['hierarchical'] = 0;
+	$args['depth']        = 1;
+
+	return $args;
+}
+add_filter( 'woocommerce_product_categories_widget_args', 'novelsolar_shop_category_widget_args' );
+
+/**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
  */
