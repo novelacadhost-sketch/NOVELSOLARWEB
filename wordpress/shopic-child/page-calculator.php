@@ -576,6 +576,25 @@ get_header();
 	letter-spacing: 0;
 	color: var(--ns-muted);
 }
+#ns-calc-root .ns-core-sub {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 12px 0 4px;
+}
+#ns-calc-root .ns-core-sub:first-child {
+	padding-top: 2px;
+}
+#ns-calc-root .ns-core-sub-name {
+	font-size: 13px;
+	font-weight: 800;
+	color: var(--ns-slate);
+}
+#ns-calc-root .ns-core-sub-hint {
+	font-size: 12px;
+	color: var(--ns-muted);
+}
 #ns-calc-root .ns-core-none {
 	padding: 10px 0;
 	font-size: 13px;
@@ -860,8 +879,28 @@ get_header();
 	var CATALOG = <?php echo wp_json_encode( $ns_catalog ); ?>;
 	var COMPONENTS = <?php echo wp_json_encode( $ns_components ); ?>;
 	var MAX_BATTERIES = 16;
-	var DEFAULT_DOD = 0.80;    // lithium LiFePO4
+	var DEFAULT_DOD = 0.80;    // lithium LiFePO4; sizes the headline Battery Bank figure
 	var DEFAULT_PANEL_W = 300;
+	var INVERTER_EFFICIENCY = 0.90;
+	var BANKS_PER_CHEMISTRY = 2;
+	// Both are offered rather than asked for: the customer sees the cost of each
+	// instead of having to know what a depth of discharge is.
+	var CHEMISTRIES = [
+		{
+			kind: 'lithium',
+			dod: 0.80,
+			label: 'Lithium',
+			hint: 'longer life, 80% usable',
+			none: 'No lithium bank in stock covers this at your system voltage. Ask our engineers.'
+		},
+		{
+			kind: 'tubular',
+			dod: 0.50,
+			label: 'Tubular',
+			hint: 'lower cost, 50% usable, so the bank is larger',
+			none: 'A tubular bank this size would need more than ' + MAX_BATTERIES + ' batteries. Lithium is the practical choice here.'
+		}
+	];
 	var defaultHours = 6;
 	var appliances = [
 		{ id: 'bulb',   name: 'Normal Bulb',        watts: 60,   qty: 0, hours: 6, icon: 'bulb' },
@@ -1092,7 +1131,16 @@ get_header();
 		target.appendChild(p);
 	}
 
-	function renderCoreOptions(totalW, invVA, battKwh, sysV, dod) {
+	function coreSubhead(target, text, hint) {
+		var div = document.createElement('div');
+		div.className = 'ns-core-sub';
+		div.innerHTML = '<span class="ns-core-sub-name"></span><span class="ns-core-sub-hint"></span>';
+		div.querySelector('.ns-core-sub-name').textContent = text;
+		div.querySelector('.ns-core-sub-hint').textContent = hint;
+		target.appendChild(div);
+	}
+
+	function renderCoreOptions(totalW, invVA, dailyWh, sysV) {
 		var card = document.getElementById('ns-core-card');
 		var invBox = document.getElementById('ns-core-inv');
 		var batBox = document.getElementById('ns-core-bat');
@@ -1101,12 +1149,10 @@ get_header();
 			return;
 		}
 
-		var kind = dod >= 0.7 ? 'lithium' : 'tubular';
 		invBox.innerHTML = '';
 		batBox.innerHTML = '';
 
 		document.getElementById('ns-core-inv-need').textContent = invVA.toLocaleString('en-US') + ' VA @ ' + sysV + 'V';
-		document.getElementById('ns-core-bat-need').textContent = battKwh.toFixed(1) + ' kWh ' + kind;
 
 		var inverters = pickInverters(invVA, sysV);
 		if (inverters.length) {
@@ -1117,17 +1163,31 @@ get_header();
 			coreNote(invBox, 'Nothing in stock covers ' + invVA.toLocaleString('en-US') + ' VA at ' + sysV + 'V. Ask our engineers for a parallel setup.');
 		}
 
-		var batteries = pickBatteries(battKwh, sysV, kind);
-		if (batteries.length) {
-			batteries.forEach(function (b) {
+		// The energy the customer actually has to draw. Each chemistry is then sized
+		// from it by its own usable depth, which is why the tubular bank is the larger
+		// number for the same backup -- half of it must stay in the battery.
+		var usableKwh = (dailyWh / INVERTER_EFFICIENCY) / 1000;
+		document.getElementById('ns-core-bat-need').textContent = usableKwh.toFixed(1) + ' kWh usable';
+
+		var shown = 0;
+		CHEMISTRIES.forEach(function (chem) {
+			var banks = pickBatteries(usableKwh / chem.dod, sysV, chem.kind);
+			coreSubhead(batBox, chem.label, banks.length ? chem.hint : '');
+			if (!banks.length) {
+				coreNote(batBox, chem.none);
+				return;
+			}
+			shown += banks.length;
+			banks.slice(0, BANKS_PER_CHEMISTRY).forEach(function (b) {
 				var label = b.qty > 1 ? b.qty + ' × ' + b.title : b.title;
 				var meta = b.bankKwh.toFixed(1) + ' kWh bank · ' + (b.total > 0 ? fmtNaira(b.total) + ' total' : 'Check price');
 				coreRow(batBox, label, meta, b.url);
 			});
-		} else if (kind === 'tubular') {
-			coreNote(batBox, 'A tubular bank this size would need more than ' + MAX_BATTERIES + ' batteries. Switch the battery type above to Lithium for a practical option.');
-		} else {
-			coreNote(batBox, 'No single battery bank in stock reaches ' + battKwh.toFixed(1) + ' kWh at ' + sysV + 'V. Ask our engineers.');
+		});
+
+		if (!shown) {
+			batBox.innerHTML = '';
+			coreNote(batBox, 'No battery bank in stock covers ' + usableKwh.toFixed(1) + ' kWh at ' + sysV + 'V. Ask our engineers.');
 		}
 
 		card.style.display = 'block';
@@ -1191,7 +1251,7 @@ get_header();
 		document.getElementById('ns-out-cost').textContent = estimateCostRange(totalW, battKwh);
 
 		renderRecommendations(totalW, battKwh);
-		renderCoreOptions(totalW, invVA, battKwh, sysV, dod);
+		renderCoreOptions(totalW, invVA, dailyWh, sysV);
 
 		var waEl = document.getElementById('ns-wa-link');
 		if (totalW > 0) {
