@@ -8,13 +8,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Build live WooCommerce catalog for client-side package recommendations (only published, in-stock/purchasable products)
+require_once __DIR__ . '/inc/ns-calc-catalog.php';
+
+// Inverters and batteries, sized from the live catalogue, for the "core components only" block.
+$ns_components = ns_calc_component_catalog();
+
+/*
+ * Complete-package ladder. These ids are hand-picked because a bundle's watts and
+ * kWh are not derivable from its name. A product deleted from WooCommerce simply
+ * drops out below, so check this list before deleting one: ids 9957, 9048 and 9449
+ * were removed here after their products went, which is why the smallest rung is
+ * now 900 W. Loads under that are answered by the core-components block instead.
+ */
 $ns_catalog = array();
 if ( function_exists( 'wc_get_product' ) ) {
 	$candidate_specs = array(
-		array( 'id' => 9957,  'max_w' => 300,   'kwh' => 0.3,  'type' => 'Portable Power Station' ),
-		array( 'id' => 9048,  'max_w' => 500,   'kwh' => 1.0,  'type' => 'Solar Generator' ),
-		array( 'id' => 9449,  'max_w' => 500,   'kwh' => 1.0,  'type' => 'Power Tank' ),
 		array( 'id' => 8595,  'max_w' => 900,   'kwh' => 2.4,  'type' => 'Complete Solar System (Tubular)' ),
 		array( 'id' => 8627,  'max_w' => 1500,  'kwh' => 2.5,  'type' => 'Complete Solar System (Lithium)' ),
 		array( 'id' => 11386, 'max_w' => 2000,  'kwh' => 1.0,  'type' => 'Solar Generator' ),
@@ -548,6 +556,43 @@ get_header();
 	font-weight: 800;
 	color: var(--ns-slate);
 }
+#ns-calc-root .ns-core-intro {
+	margin: -4px 0 14px;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--ns-muted);
+}
+/* Always one column: this card sits in the results sidebar, which is ~380px
+   wide even on a desktop, and side-by-side columns wrap product names 3 deep. */
+#ns-calc-root .ns-core-grid {
+	display: block;
+}
+#ns-calc-root .ns-core-col + .ns-core-col {
+	margin-top: 18px;
+}
+#ns-calc-root .ns-core-head {
+	font-size: 12px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--ns-blue);
+	padding-bottom: 6px;
+	margin-bottom: 4px;
+	border-bottom: 1px solid var(--ns-border);
+}
+#ns-calc-root .ns-core-need {
+	float: right;
+	font-weight: 600;
+	text-transform: none;
+	letter-spacing: 0;
+	color: var(--ns-muted);
+}
+#ns-calc-root .ns-core-none {
+	padding: 10px 0;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--ns-muted);
+}
 #ns-calc-root .ns-rec-item {
 	display: flex;
 	justify-content: space-between;
@@ -787,6 +832,21 @@ get_header();
 					<div id="ns-rec-list"></div>
 				</div>
 
+				<div id="ns-core-card" class="ns-rec-card" style="display:none;">
+					<h4>Prefer just the inverter and battery?</h4>
+					<p class="ns-core-intro">Core components only, sized for your figures above &mdash; <strong>no solar panels, racks, charge controller, cables or installation</strong>. Choose this if you already have panels, or you only want backup power.</p>
+					<div class="ns-core-grid">
+						<div class="ns-core-col">
+							<div class="ns-core-head">Inverter <span class="ns-core-need" id="ns-core-inv-need"></span></div>
+							<div id="ns-core-inv"></div>
+						</div>
+						<div class="ns-core-col">
+							<div class="ns-core-head">Battery <span class="ns-core-need" id="ns-core-bat-need"></span></div>
+							<div id="ns-core-bat"></div>
+						</div>
+					</div>
+				</div>
+
 				<div class="ns-help-card">
 					<h4>Need expert help?</h4>
 					<div style="font-size:13px;color:#64748b;">Free solar sizing consultation with our engineers</div>
@@ -821,6 +881,8 @@ get_header();
 <script>
 (function() {
 	var CATALOG = <?php echo wp_json_encode( $ns_catalog ); ?>;
+	var COMPONENTS = <?php echo wp_json_encode( $ns_components ); ?>;
+	var MAX_BATTERIES = 16;
 	var defaultHours = 6;
 	var appliances = [
 		{ id: 'bulb',   name: 'Normal Bulb',        watts: 60,   qty: 0, hours: 6, icon: 'bulb' },
@@ -993,6 +1055,107 @@ get_header();
 		recCard.style.display = 'block';
 	}
 
+	function pickInverters(needVA, sysV) {
+		var fit = COMPONENTS.inverters.filter(function (p) {
+			return p.volts === sysV && p.va >= needVA;
+		});
+		if (!fit.length) return [];
+		// Nearest adequate size, then cheapest within that band, so the customer
+		// gets a price choice at the right size rather than three different sizes.
+		var smallest = fit[0].va;
+		fit.forEach(function (p) { if (p.va < smallest) smallest = p.va; });
+		fit = fit.filter(function (p) { return p.va <= smallest * 1.6; });
+		fit.sort(function (a, b) { return a.price - b.price; });
+		return fit.slice(0, 3);
+	}
+
+	function pickBatteries(needKwh, sysV, kind) {
+		var out = [];
+		COMPONENTS.batteries.forEach(function (b) {
+			var series;
+			if (b.kind !== kind) return;
+			if (b.seriesOk) {
+				if (sysV % b.volts !== 0) return;
+				series = sysV / b.volts;
+			} else {
+				// A lithium pack has its own BMS and is paralleled, never series-wired.
+				if (b.volts !== sysV) return;
+				series = 1;
+			}
+			var strings = Math.max(1, Math.ceil(needKwh / (b.kwh * series)));
+			var qty = series * strings;
+			if (qty > MAX_BATTERIES) return;
+			out.push({
+				title: b.title,
+				url: b.url,
+				rating: b.rating,
+				qty: qty,
+				bankKwh: qty * b.kwh,
+				total: b.price > 0 ? qty * b.price : 0
+			});
+		});
+		out.sort(function (a, b) { return a.total - b.total; });
+		return out.slice(0, 3);
+	}
+
+	function coreRow(target, title, meta, url) {
+		var div = document.createElement('div');
+		div.className = 'ns-rec-item';
+		div.innerHTML = '<div><span class="ns-rec-title"></span><span class="ns-rec-meta"></span></div><a class="ns-rec-link">View →</a>';
+		div.querySelector('.ns-rec-title').textContent = title;
+		div.querySelector('.ns-rec-meta').textContent = meta;
+		div.querySelector('.ns-rec-link').href = url;
+		target.appendChild(div);
+	}
+
+	function coreNote(target, text) {
+		var p = document.createElement('p');
+		p.className = 'ns-core-none';
+		p.textContent = text;
+		target.appendChild(p);
+	}
+
+	function renderCoreOptions(totalW, invVA, battKwh, sysV, dod) {
+		var card = document.getElementById('ns-core-card');
+		var invBox = document.getElementById('ns-core-inv');
+		var batBox = document.getElementById('ns-core-bat');
+		if (totalW <= 0 || (!COMPONENTS.inverters.length && !COMPONENTS.batteries.length)) {
+			card.style.display = 'none';
+			return;
+		}
+
+		var kind = dod >= 0.7 ? 'lithium' : 'tubular';
+		invBox.innerHTML = '';
+		batBox.innerHTML = '';
+
+		document.getElementById('ns-core-inv-need').textContent = invVA.toLocaleString('en-US') + ' VA @ ' + sysV + 'V';
+		document.getElementById('ns-core-bat-need').textContent = battKwh.toFixed(1) + ' kWh ' + kind;
+
+		var inverters = pickInverters(invVA, sysV);
+		if (inverters.length) {
+			inverters.forEach(function (p) {
+				coreRow(invBox, p.title, p.rating + ' · ' + (p.price > 0 ? fmtNaira(p.price) : 'Check price'), p.url);
+			});
+		} else {
+			coreNote(invBox, 'Nothing in stock covers ' + invVA.toLocaleString('en-US') + ' VA at ' + sysV + 'V. Ask our engineers for a parallel setup.');
+		}
+
+		var batteries = pickBatteries(battKwh, sysV, kind);
+		if (batteries.length) {
+			batteries.forEach(function (b) {
+				var label = b.qty > 1 ? b.qty + ' × ' + b.title : b.title;
+				var meta = b.bankKwh.toFixed(1) + ' kWh bank · ' + (b.total > 0 ? fmtNaira(b.total) + ' total' : 'Check price');
+				coreRow(batBox, label, meta, b.url);
+			});
+		} else if (kind === 'tubular') {
+			coreNote(batBox, 'A tubular bank this size would need more than ' + MAX_BATTERIES + ' batteries. Switch the battery type above to Lithium for a practical option.');
+		} else {
+			coreNote(batBox, 'No single battery bank in stock reaches ' + battKwh.toFixed(1) + ' kWh at ' + sysV + 'V. Ask our engineers.');
+		}
+
+		card.style.display = 'block';
+	}
+
 	function calculate() {
 		var totalW = 0;
 		var dailyWh = 0;
@@ -1047,6 +1210,7 @@ get_header();
 		document.getElementById('ns-out-cost').textContent = estimateCostRange(totalW, battKwh);
 
 		renderRecommendations(totalW, battKwh);
+		renderCoreOptions(totalW, invVA, battKwh, sysV, dod);
 
 		var waEl = document.getElementById('ns-wa-link');
 		if (totalW > 0) {
