@@ -165,7 +165,8 @@ class NSBS_Sync {
 			'unpublished' => 0,
 			'removed'    => 0,
 			'errors'     => array(),
-			'seen'       => array(),
+			'seen'        => array(),
+			'skipped_ids' => array(),
 		) );
 
 		$this->schedule_batch( 0 );
@@ -275,20 +276,24 @@ class NSBS_Sync {
 		$name  = trim( (string) ( isset( $row['name'] ) ? $row['name'] : '' ) );
 		$price = isset( $row['price'] ) ? (float) $row['price'] : 0.0;
 
+		// `skipped` records that a row was LOOKED AT, which is not the same as
+		// `seen` ("exists, keep it"). finish() needs the difference: a skipped
+		// service must still be retired, but a row nobody looked at must not be.
+		// Ids rather than a count, because a batch can be run more than once.
 		if ( '' === $name ) {
-			$state['skipped'] = ( isset( $state['skipped'] ) ? $state['skipped'] : 0 ) + 1;
+			$this->mark_skipped( $state, $bitrix_id );
 			return;
 		}
 
 		// Services are jobs quoted by a person, not things with a cart button.
 		$section = (string) ( isset( $row['section_name'] ) ? $row['section_name'] : '' );
 		if ( NSBS_Settings::is( 'skip_services' ) && 0 === strcasecmp( $section, 'SERVICES' ) ) {
-			$state['skipped'] = ( isset( $state['skipped'] ) ? $state['skipped'] : 0 ) + 1;
+			$this->mark_skipped( $state, $bitrix_id );
 			return; // deliberately not marked seen, so the removal pass retires it
 		}
 
 		if ( $price <= 0 && 'skip' === NSBS_Settings::get( 'zero_price' ) ) {
-			$state['skipped'] = ( isset( $state['skipped'] ) ? $state['skipped'] : 0 ) + 1;
+			$this->mark_skipped( $state, $bitrix_id );
 			return;
 		}
 
@@ -850,7 +855,17 @@ class NSBS_Sync {
 		$state  = $this->state();
 		$policy = NSBS_Settings::get( 'on_removed', 'draft' );
 
-		if ( 'leave' !== $policy && ! empty( $state['seen'] ) && is_array( $state['seen'] ) ) {
+		// Retiring is the one destructive thing a sync does, and it is driven by
+		// absence — so it must only ever run against a COMPLETE view of the
+		// catalogue. A partial `seen` means "I did not look", not "it is gone".
+		//
+		// This is not hypothetical. `wp nsbs sync` runs the batch chain inline
+		// while Action Scheduler runs its scheduled copy of the same chain; the
+		// batches themselves are idempotent, but whichever finish() lands second
+		// finds `seen` already unset by the first and rebuilt only as far as its
+		// own passes got. On 2026-12-09 that took 20 published, in-stock
+		// products off the live shop.
+		if ( 'leave' !== $policy && $this->may_retire( $state ) ) {
 			$seen = array_flip( array_map( 'strval', $state['seen'] ) );
 
 			foreach ( $this->existing_map() as $bitrix_id => $post_id ) {
@@ -873,12 +888,47 @@ class NSBS_Sync {
 
 		$state['status']      = 'complete';
 		$state['finished_at'] = time();
-		unset( $state['seen'] ); // 1000+ ids do not need to live in the options table
+		unset( $state['seen'], $state['skipped_ids'] ); // 1000+ ids do not need to live in the options table
 
 		$this->set_state( $state );
 
 		delete_option( self::PAYLOAD_OPTION );
 		delete_transient( self::LOCK_TRANSIENT );
+	}
+
+	/**
+	 * Is this run's view of the catalogue complete enough to retire anything?
+	 *
+	 * Every row in the payload must have been accounted for: either kept
+	 * (`seen`) or deliberately passed over (`skipped_ids`). Counted distinctly,
+	 * because the same batch can run more than once and a plain total would then
+	 * clear the guard on a half-finished run.
+	 */
+	private function may_retire( array $state ) {
+		$total = isset( $state['total'] ) ? (int) $state['total'] : 0;
+		if ( $total < 1 ) {
+			return false;
+		}
+
+		$seen    = ( ! empty( $state['seen'] ) && is_array( $state['seen'] ) ) ? $state['seen'] : array();
+		$skipped = ( ! empty( $state['skipped_ids'] ) && is_array( $state['skipped_ids'] ) ) ? $state['skipped_ids'] : array();
+
+		if ( ! $seen ) {
+			return false;
+		}
+
+		$examined = array_unique( array_merge(
+			array_map( 'strval', $seen ),
+			array_map( 'strval', $skipped )
+		) );
+
+		return count( $examined ) >= $total;
+	}
+
+	/** A row that was looked at and deliberately not imported. */
+	private function mark_skipped( &$state, $bitrix_id ) {
+		$state['skipped']       = ( isset( $state['skipped'] ) ? $state['skipped'] : 0 ) + 1;
+		$state['skipped_ids'][] = $bitrix_id;
 	}
 
 	/** Products imported by this plugin that the owner has not published yet. */

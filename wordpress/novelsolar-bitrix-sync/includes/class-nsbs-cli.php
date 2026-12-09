@@ -31,8 +31,11 @@ class NSBS_CLI {
 		WP_CLI::log( sprintf( 'Pulled %d products from the mirror.', $total ) );
 		$progress = WP_CLI\Utils\make_progress_bar( 'Importing', max( 1, (int) ceil( $total / max( 1, $size ) ) ) );
 
-		// Run the chain inline. Scheduled copies of the same batches are
-		// harmless: the hash check makes a repeat a no-op.
+		// Run the chain inline. A scheduled copy of the same batches running
+		// alongside is harmless for the batches themselves — the hash check
+		// makes a repeat a no-op — but NOT for finish(), which retires by
+		// absence and used to do so from whatever partial `seen` it found. That
+		// is now guarded in may_retire(); do not relax it.
 		for ( $offset = 0; $offset < $total; $offset += $size ) {
 			$sync->run_batch( $offset );
 			$progress->tick();

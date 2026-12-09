@@ -200,6 +200,47 @@ reset_state();
 $call( 'record_baseline', array( 404, array( 'name' ) ) );
 check( 'missing product is survivable', isset( $GLOBALS['meta'][404] ), false );
 
+echo "
+may_retire — the guard that stops a half-finished run retiring products
+";
+reset_state();
+check( 'complete run: every row seen -> may retire',
+	$call( 'may_retire', array( array( 'total' => 3, 'seen' => array( 'a', 'b', 'c' ) ) ) ), true );
+check( 'seen + skipped covers the payload -> may retire',
+	$call( 'may_retire', array( array( 'total' => 3, 'seen' => array( 'a' ), 'skipped_ids' => array( 'b', 'c' ) ) ) ), true );
+check( 'HALF-FINISHED run -> refuses (the 2026-12-09 bug)',
+	$call( 'may_retire', array( array( 'total' => 1353, 'seen' => array( 'a', 'b' ) ) ) ), false );
+check( 'seen wiped by a first finish() -> refuses',
+	$call( 'may_retire', array( array( 'total' => 1353 ) ) ), false );
+check( 'empty seen array -> refuses',
+	$call( 'may_retire', array( array( 'total' => 3, 'seen' => array() ) ) ), false );
+check( 'no total recorded -> refuses',
+	$call( 'may_retire', array( array( 'seen' => array( 'a', 'b', 'c' ) ) ) ), false );
+check( 'total 0 -> refuses rather than retiring the whole shop',
+	$call( 'may_retire', array( array( 'total' => 0, 'seen' => array( 'a' ) ) ) ), false );
+check( 'duplicate ids from a batch run twice do NOT clear the guard',
+	$call( 'may_retire', array( array( 'total' => 4, 'seen' => array( 'a', 'a', 'b', 'b' ) ) ) ), false );
+check( 'the same ids, distinct, when the payload really is that size',
+	$call( 'may_retire', array( array( 'total' => 2, 'seen' => array( 'a', 'a', 'b', 'b' ) ) ) ), true );
+check( 'an id in both seen and skipped is counted once',
+	$call( 'may_retire', array( array( 'total' => 3, 'seen' => array( 'a', 'b' ), 'skipped_ids' => array( 'b' ) ) ) ), false );
+check( 'numeric and string ids are the same id',
+	$call( 'may_retire', array( array( 'total' => 2, 'seen' => array( 21884, '21884' ), 'skipped_ids' => array( 'x' ) ) ) ), true );
+check( 'more examined than total (a repeat pass) still retires',
+	$call( 'may_retire', array( array( 'total' => 2, 'seen' => array( 'a', 'b', 'c' ) ) ) ), true );
+
+echo "
+mark_skipped
+";
+reset_state();
+$st = array();
+$m = new ReflectionMethod( 'NSBS_Sync', 'mark_skipped' );
+$m->setAccessible( true );
+$m->invokeArgs( $sync, array( &$st, '21884' ) );
+$m->invokeArgs( $sync, array( &$st, '21908' ) );
+check( 'counter incremented', $st['skipped'], 2 );
+check( 'ids recorded', $st['skipped_ids'], array( '21884', '21908' ) );
+
 // ------------------------------------------------------------------ result --
 
 printf( "\n%d passed, %d failed\n", $pass, $fail );
