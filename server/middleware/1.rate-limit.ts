@@ -8,7 +8,6 @@ const LEAD_PATHS = new Set([
   '/api/quote',
   '/api/book-service',
   '/api/stock-request',
-  '/api/newsletter',
 ])
 
 function getRateLimitConfig(path: string, isAnonymous: boolean) {

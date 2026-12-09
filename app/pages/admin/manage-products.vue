@@ -326,13 +326,6 @@ onUnmounted(() => {
             <span class="material-symbols-outlined text-sm">add</span>
             Add Products
           </NuxtLink>
-          <NuxtLink
-            to="/admin/manage-blog"
-            class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold flex items-center gap-2 text-sm transition-all shadow-sm"
-          >
-            <span class="material-symbols-outlined text-sm">article</span>
-            Manage Blog
-          </NuxtLink>
           <button
             class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold flex items-center gap-2 text-sm transition-all"
             @click="handleLogout"

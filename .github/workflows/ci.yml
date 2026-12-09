@@ -58,9 +58,9 @@ jobs:
 
           ERROR_COUNT=$(grep -c 'error TS' typecheck.log || true)
           # Measured 2026-10-13 with vue-tsc 3.3.11 / typescript 6.0.3, locally
-          # and with CI's dummy env (167, 2026-12-08, after the storefront was
-          # retired). Lower it whenever the count drops.
-          BASELINE=167
+          # and with CI's dummy env (161, 2026-12-09, after the dead admin
+          # screens and endpoints went). Lower it whenever the count drops.
+          BASELINE=161
 
           # vue-tsc exits non-zero whenever there are errors, which there are.
           # Non-zero with nothing counted means the tool itself fell over.

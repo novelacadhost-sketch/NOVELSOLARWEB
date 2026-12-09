@@ -59,7 +59,6 @@ export default defineNuxtConfig({
     '@nuxtjs/tailwindcss',
     '@nuxt/image',
     '@vueuse/nuxt',
-    '@nuxt/content',
     '@nuxtjs/supabase',
   ],
   // Sitemap and robots.txt are server routes (server/routes/), one per site by

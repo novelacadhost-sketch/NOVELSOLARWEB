@@ -26,7 +26,7 @@ export interface CategoryGroup {
   sections: string[]
 }
 
-/** Not merchandise. The shop already strips these via excludeServiceProducts. */
+/** Not merchandise. */
 export const EXCLUDED_SECTIONS = ['SERVICES']
 
 export const CATEGORY_GROUPS: CategoryGroup[] = [
