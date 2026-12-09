@@ -233,17 +233,6 @@ get_header();
 	border-color: var(--ns-blue);
 	color: #ffffff;
 }
-#ns-calc-root select.ns-select {
-	padding: 6px 10px;
-	border: 1px solid var(--ns-border);
-	border-radius: 8px;
-	font-size: 13px;
-	color: var(--ns-slate);
-	background: #ffffff;
-	font-weight: 600;
-	width: auto;
-	max-width: 100%;
-}
 #ns-calc-root .ns-table-wrap {
 	width: 100%;
 	max-width: 100%;
@@ -733,18 +722,6 @@ get_header();
 							<button type="button" class="ns-pill" data-hours="24">24h</button>
 							<input type="number" id="ns-global-hours" class="ns-num-input" value="6" min="0.5" max="24" step="0.5" aria-label="Default hours per day" />
 						</div>
-						<div class="ns-ctrl-group">
-							<label for="ns-battery-type" class="ns-ctrl-label">Battery:</label>
-							<select id="ns-battery-type" class="ns-select">
-								<option value="0.80" selected>Lithium LiFePO4 (80% DoD)</option>
-								<option value="0.50">Tubular / Gel (50% DoD)</option>
-							</select>
-							<label for="ns-panel-watt" class="ns-ctrl-label">Panel:</label>
-							<select id="ns-panel-watt" class="ns-select">
-								<option value="300" selected>300W</option>
-								<option value="550">550W</option>
-							</select>
-						</div>
 					</div>
 
 					<div class="ns-table-wrap">
@@ -883,6 +860,8 @@ get_header();
 	var CATALOG = <?php echo wp_json_encode( $ns_catalog ); ?>;
 	var COMPONENTS = <?php echo wp_json_encode( $ns_components ); ?>;
 	var MAX_BATTERIES = 16;
+	var DEFAULT_DOD = 0.80;    // lithium LiFePO4
+	var DEFAULT_PANEL_W = 300;
 	var defaultHours = 6;
 	var appliances = [
 		{ id: 'bulb',   name: 'Normal Bulb',        watts: 60,   qty: 0, hours: 6, icon: 'bulb' },
@@ -912,8 +891,6 @@ get_header();
 
 	var tbody = document.getElementById('ns-appliance-body');
 	var globalHoursEl = document.getElementById('ns-global-hours');
-	var batteryTypeEl = document.getElementById('ns-battery-type');
-	var panelWattEl = document.getElementById('ns-panel-watt');
 	var pills = document.querySelectorAll('#ns-calc-root .ns-pill[data-hours]');
 
 	function fmtNaira(val) {
@@ -1173,8 +1150,12 @@ get_header();
 		totalW = Math.round(totalW);
 		dailyWh = Math.round(dailyWh);
 		var dailyKwh = dailyWh / 1000;
-		var dod = parseFloat(batteryTypeEl.value) || 0.80;
-		var panelSpecW = parseInt(panelWattEl.value, 10) || 300;
+		// Battery chemistry and panel size were dropdowns until 2026-12-09, removed
+		// because a customer cannot be expected to pick a depth-of-discharge. These
+		// are the defaults they shipped with, and they also decide which batteries
+		// the core-components block offers: DOD 0.80 means lithium.
+		var dod = DEFAULT_DOD;
+		var panelSpecW = DEFAULT_PANEL_W;
 
 		var invVA = Math.round(totalW * 1.2);
 		var invKva = (invVA / 1000).toFixed(1);
@@ -1253,8 +1234,6 @@ get_header();
 		}
 	});
 
-	batteryTypeEl.addEventListener('change', calculate);
-	panelWattEl.addEventListener('change', calculate);
 
 	document.getElementById('ns-add-custom').addEventListener('click', function() {
 		var nameEl = document.getElementById('ns-custom-name');
