@@ -347,28 +347,40 @@ class NSBS_Sync {
 		// Existing products: post_status is untouched here, on purpose. Whatever
 		// the shop owner chose in wp-admin is the final word.
 
-		$product->set_name( $name );
+		// Which fields this run is allowed to write. A field the shop owner has
+		// edited in wp-admin is left alone; see may_write(). $wrote records the
+		// ones we did set, so the baseline can be re-read after save.
+		$wrote = array();
 
-		if ( $price > 0 ) {
+		if ( $this->may_write( $existing_id, 'name', $product->get_name() ) ) {
+			$product->set_name( $name );
+			$wrote[] = 'name';
+		}
+
+		if ( $price > 0 && $this->may_write( $existing_id, 'price', $product->get_regular_price() ) ) {
 			$product->set_regular_price( (string) $price );
 			$product->set_price( (string) $price );
+			$wrote[] = 'price';
 		}
 
 		$description = trim( (string) ( isset( $row['description'] ) ? $row['description'] : '' ) );
-		if ( '' !== $description ) {
+		if ( '' !== $description && $this->may_write( $existing_id, 'description', $product->get_description() ) ) {
 			$product->set_description( wp_kses_post( $description ) );
+			$wrote[] = 'description';
 		}
 
 		$specs_html = $this->specs_to_html( isset( $row['specs'] ) ? $row['specs'] : null );
-		if ( '' !== $specs_html ) {
+		if ( '' !== $specs_html && $this->may_write( $existing_id, 'short_description', $product->get_short_description() ) ) {
 			$product->set_short_description( $specs_html );
+			$wrote[] = 'short_description';
 		}
 
 		$this->apply_stock( $product, $row );
 
 		$term_id = $this->resolve_term( $row );
-		if ( $term_id ) {
+		if ( $term_id && $this->may_write( $existing_id, 'categories', $this->category_fingerprint( $existing_id ) ) ) {
 			$product->set_category_ids( array( $term_id ) );
+			$wrote[] = 'categories';
 		}
 
 		if ( $is_new && NSBS_Settings::is( 'set_sku' ) ) {
@@ -390,6 +402,12 @@ class NSBS_Sync {
 
 		update_post_meta( $post_id, NSBS_META_ID, $bitrix_id );
 		update_post_meta( $post_id, NSBS_META_HASH, $hash );
+
+		// Record what is actually stored, re-read from WooCommerce rather than
+		// from what we passed in: WooCommerce normalises a price, and kses may
+		// alter a description, so fingerprinting our input would make the very
+		// next run read its own write as somebody's edit.
+		$this->record_baseline( $post_id, $wrote );
 
 		// Only recorded when the plugin itself set the status. Recording it on
 		// every run would absorb the owner's own changes and make them
@@ -469,6 +487,107 @@ class NSBS_Sync {
 		$ours = get_post_meta( $post_id, NSBS_META_STATUS, true );
 
 		return '' !== $ours && $ours !== $status;
+	}
+
+	/**
+	 * May the sync write $field, or has the shop owner edited it by hand?
+	 *
+	 * The same test as owner_decided() uses for status, applied to content: the
+	 * plugin records what it last wrote, so anything that no longer matches was
+	 * changed by a person, and a person's change is the final word.
+	 *
+	 * A product with no baseline for this field has never been through a sync
+	 * that tracked it — which on upgrade is every product that exists. Its
+	 * current value is adopted as the baseline and left alone for one run, so an
+	 * edit made before this feature existed is not lost on the way in. From the
+	 * next run on it behaves normally.
+	 *
+	 * @param int    $post_id Existing product, or 0 when creating one.
+	 * @param string $field   Field name, used as the meta suffix.
+	 * @param mixed  $current What WooCommerce holds right now.
+	 */
+	private function may_write( $post_id, $field, $current ) {
+		if ( ! $post_id ) {
+			return true;
+		}
+		if ( ! NSBS_Settings::is( 'protect_edits' ) ) {
+			return true;
+		}
+
+		$ours = get_post_meta( $post_id, NSBS_META_SET . $field, true );
+		if ( '' === $ours ) {
+			update_post_meta( $post_id, NSBS_META_SET . $field, $this->fingerprint( $current ) );
+			return false;
+		}
+
+		return $ours === $this->fingerprint( $current );
+	}
+
+	/** Store what is now in WooCommerce as the baseline for the fields we set. */
+	private function record_baseline( $post_id, array $fields ) {
+		if ( ! $fields ) {
+			return;
+		}
+
+		$product = wc_get_product( $post_id );
+		if ( ! $product ) {
+			return;
+		}
+
+		foreach ( $fields as $field ) {
+			switch ( $field ) {
+				case 'name':
+					$value = $product->get_name();
+					break;
+				case 'price':
+					$value = $product->get_regular_price();
+					break;
+				case 'description':
+					$value = $product->get_description();
+					break;
+				case 'short_description':
+					$value = $product->get_short_description();
+					break;
+				case 'categories':
+					$value = $this->category_fingerprint( $post_id );
+					break;
+				default:
+					continue 2;
+			}
+			update_post_meta( $post_id, NSBS_META_SET . $field, $this->fingerprint( $value ) );
+		}
+	}
+
+	/**
+	 * A short, stable stand-in for a field value.
+	 *
+	 * Whitespace is collapsed because WooCommerce and the editor disagree about
+	 * trailing newlines, and a price is compared as a number so "190000" and
+	 * "190000.00" are not read as somebody's edit.
+	 */
+	private function fingerprint( $value ) {
+		if ( is_numeric( $value ) ) {
+			return 'n:' . rtrim( rtrim( number_format( (float) $value, 4, '.', '' ), '0' ), '.' );
+		}
+
+		return 'h:' . md5( preg_replace( '/\s+/', ' ', trim( (string) $value ) ) );
+	}
+
+	/** Category ids, sorted, as one string. */
+	private function category_fingerprint( $post_id ) {
+		if ( ! $post_id ) {
+			return '';
+		}
+
+		$ids = wp_get_post_terms( $post_id, 'product_cat', array( 'fields' => 'ids' ) );
+		if ( is_wp_error( $ids ) ) {
+			return '';
+		}
+
+		$ids = array_map( 'intval', $ids );
+		sort( $ids );
+
+		return implode( ',', $ids );
 	}
 
 	/** May the sync put this hidden product in front of customers? */

@@ -38,6 +38,11 @@ class NSBS_Settings {
 			// website's categories on the next sync, which rewrites the shop's
 			// whole taxonomy and should be a deliberate click.
 			'group_categories' => 'no',
+			// On by default, and it is the safe default: without it a single
+			// change in Bitrix re-saves the whole product and overwrites every
+			// field, not just the one that changed, so a price or a name set by
+			// hand in WooCommerce disappears with no warning.
+			'protect_edits'    => 'yes',
 			'enabled'          => 'yes',
 		);
 	}
@@ -92,7 +97,7 @@ class NSBS_Settings {
 		// run half-applied; below 5 the chain takes longer than the cron window.
 		$clean['batch_size'] = max( 5, min( 100, $batch ?: $defaults['batch_size'] ) );
 
-		foreach ( array( 'import_images', 'set_sku', 'skip_services', 'enabled', 'auto_publish', 'group_categories' ) as $flag ) {
+		foreach ( array( 'import_images', 'set_sku', 'skip_services', 'enabled', 'auto_publish', 'group_categories', 'protect_edits' ) as $flag ) {
 			$clean[ $flag ] = ! empty( $input[ $flag ] ) ? 'yes' : 'no';
 		}
 

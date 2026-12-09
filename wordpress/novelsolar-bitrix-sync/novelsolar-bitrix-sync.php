@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       NovelSolar Bitrix Sync
  * Description:       Keeps WooCommerce products in step with the NovelSolar Bitrix24 catalogue, via the Supabase product mirror.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            NovelSolar
@@ -23,6 +23,12 @@ define( 'NSBS_META_HASH', '_nsbs_hash' );
 define( 'NSBS_META_SOURCE_URL', '_nsbs_source_url' );
 /** The status the plugin itself last set, so a manual change is detectable. */
 define( 'NSBS_META_STATUS', '_nsbs_status' );
+/**
+ * Prefix for "the value the plugin itself last wrote" per field, same idea as
+ * NSBS_META_STATUS but for content. A fingerprint rather than the value, so a
+ * long description does not get a second copy in postmeta.
+ */
+define( 'NSBS_META_SET', '_nsbs_set_' );
 
 require_once NSBS_DIR . 'includes/class-nsbs-settings.php';
 require_once NSBS_DIR . 'includes/class-nsbs-client.php';

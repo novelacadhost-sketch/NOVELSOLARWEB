@@ -357,6 +357,29 @@ class NSBS_Admin {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row">Your edits</th>
+						<td>
+							<label>
+								<input type="checkbox" name="protect_edits" value="1" <?php checked( $s['protect_edits'], 'yes' ); ?>>
+								Keep changes I make here, and stop the sync overwriting them
+							</label>
+							<p class="description">
+								Bitrix is the source of the catalogue, so by default a product's
+								name, price, description, specifications and category are rewritten
+								from it. The catch is that this happens <em>whole product at a time</em>:
+								change one thing in Bitrix and the next sync re-saves every field,
+								so a price you set here by hand vanishes with no warning.<br>
+								With this on, the plugin remembers what it last wrote. A field that
+								no longer matches was changed by you, and the sync leaves that one
+								field alone from then on &mdash; the rest of the product still updates
+								normally. Same rule already used for publishing and for pictures
+								you set yourself.<br>
+								To hand a field back to Bitrix, put it back to the value the sync
+								last wrote and it resumes managing that field.
+							</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row">Product categories</th>
 						<td>
 							<label>
