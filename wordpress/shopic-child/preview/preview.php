@@ -205,9 +205,41 @@ function nsp_preview_badge() {
 
 	$off = esc_url( add_query_arg( NSP_PREVIEW_PARAM, '0' ) );
 	?>
-	<div id="nsp-preview-badge" style="position:fixed;left:16px;bottom:16px;z-index:99999;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9999px;background:#002888;color:#fff;font:600 12px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)">
+	<style>
+		/* Kept here rather than in preview/style.css so the badge still looks
+		   like itself if that stylesheet ever fails to load - forgetting the
+		   preview is on is the hazard this badge exists to prevent. A style
+		   block rather than a style attribute because it needs a media query:
+		   the phone layout has a 76px fixed bottom bar, and at bottom:16px the
+		   badge sat on top of it, covering a menu item. */
+		#nsp-preview-badge {
+			position: fixed;
+			left: 16px;
+			bottom: 16px;
+			z-index: 99999;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 8px 12px;
+			border-radius: 9999px;
+			background: #002888;
+			color: #fff;
+			font: 600 12px/1 system-ui, sans-serif;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+		}
+
+		#nsp-preview-badge a {
+			color: #fff;
+			text-decoration: underline;
+		}
+
+		@media (max-width: 1024px) {
+			#nsp-preview-badge { bottom: 88px; }
+		}
+	</style>
+	<div id="nsp-preview-badge">
 		<span>Storefront preview — only you can see this</span>
-		<a href="<?php echo $off; ?>" style="color:#fff;text-decoration:underline">turn off</a>
+		<a href="<?php echo $off; ?>">turn off</a>
 	</div>
 	<?php
 }

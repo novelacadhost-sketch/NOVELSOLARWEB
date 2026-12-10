@@ -1092,3 +1092,161 @@
 		width: 100%;
 	}
 }
+
+/* --------------------------------------------------------------------------
+ * My Account
+ *
+ * Measured signed in, with the preview on, rather than guessed at: most of
+ * this area was ALREADY right, because the form rules written for checkout
+ * are scoped to `.woocommerce form .form-row` and reach Account details and
+ * the address forms unchanged — 8px radius, slate-50 fill, 48px controls,
+ * 600/13px labels. So this slice is only what those rules do not cover.
+ *
+ * What was wrong: the account navigation rendered as a bare disc-bulleted
+ * list with inline links and no padding, and the Save button kept shopic's
+ * 20px/40px padding, which is twice the size of every other button in the
+ * preview.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview .woocommerce-MyAccount-navigation ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	overflow: hidden;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview .woocommerce-MyAccount-navigation li {
+	margin: 0;
+	list-style: none;
+	border-top: 1px solid #f1f5f9;
+}
+
+.novel-preview .woocommerce-MyAccount-navigation li:first-child {
+	border-top: 0;
+}
+
+.novel-preview .woocommerce-MyAccount-navigation li a {
+	display: block;
+	padding: 0.75rem 1.25rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: #334155;
+}
+
+.novel-preview .woocommerce-MyAccount-navigation li a:hover {
+	background: #f8fafc;
+	color: var(--primary, #002888);
+}
+
+/* The current page, so you can see where you are without reading the URL. */
+.novel-preview .woocommerce-MyAccount-navigation li.is-active a {
+	background: #f8fafc;
+	color: var(--primary, #002888);
+	box-shadow: inset 3px 0 0 0 var(--primary, #002888);
+}
+
+/* Log out is a different kind of action from the six navigation links. */
+.novel-preview .woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link--customer-logout a {
+	color: #64748b;
+	font-weight: 500;
+}
+
+.novel-preview .woocommerce-MyAccount-content {
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	padding: 1.5rem;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+/* shopic ships 20px/40px here, twice the size of every other button in the
+   preview. Longer selector than the theme's so padding actually lands. */
+.novel-preview .woocommerce-MyAccount-content button.button,
+.novel-preview .woocommerce-MyAccount-content a.button,
+.novel-preview .woocommerce-MyAccount-content input.button {
+	padding: 0.875rem 1.5rem;
+	border-radius: 0.75rem;
+	font-size: 0.9375rem;
+	font-weight: 700;
+}
+
+/* Addresses: two cards rather than two columns of loose text. */
+.novel-preview .woocommerce-Addresses .woocommerce-Address {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	padding: 1.25rem;
+	box-sizing: border-box;
+}
+
+.novel-preview .woocommerce-Address-title {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 0.5rem;
+}
+
+.novel-preview .woocommerce-Address-title h2,
+.novel-preview .woocommerce-Address-title h3 {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.novel-preview .woocommerce-Address-title a {
+	flex: none;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	color: var(--primary, #002888);
+}
+
+.novel-preview .woocommerce-Address address {
+	margin: 0;
+	font-style: normal;
+	font-size: 0.875rem;
+	line-height: 1.6;
+	color: var(--text, #64748b);
+}
+
+/* Order history. The rows share the cart table's rules, so only what is
+   specific to this table is here. */
+.novel-preview .woocommerce-orders-table__cell-order-number a {
+	font-weight: 700;
+	color: var(--primary, #002888);
+}
+
+.novel-preview .woocommerce-orders-table__cell-order-status {
+	font-weight: 600;
+	color: #334155;
+}
+
+.novel-preview .woocommerce-orders-table__cell-order-total {
+	white-space: nowrap;
+}
+
+.novel-preview .woocommerce-orders-table__cell-order-actions a.button {
+	padding: 0.5rem 0.875rem;
+	border-radius: 0.5rem;
+	font-size: 0.8125rem;
+}
+
+/* Empty states - no orders yet, no downloads - read as a dead end otherwise. */
+.novel-preview .woocommerce-MyAccount-content .woocommerce-info,
+.novel-preview .woocommerce-MyAccount-content .woocommerce-message {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	padding: 1rem 1.25rem;
+	font-size: 0.875rem;
+	color: #334155;
+}
