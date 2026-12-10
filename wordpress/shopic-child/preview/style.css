@@ -1250,3 +1250,86 @@
 	font-size: 0.875rem;
 	color: #334155;
 }
+
+/* --------------------------------------------------------------------------
+ * Header and footer
+ *
+ * These are Elementor templates rather than WooCommerce ones, so the hooks
+ * are `header#masthead` and `footer#colophon` - stable ids that also beat
+ * Elementor's generated `.elementor-element-xxxx` selectors without needing
+ * !important.
+ *
+ * Measured before writing, and most of what looked wrong was not:
+ *
+ *   - Both the header's bottom border and the footer's top border already
+ *     exist and are already rgb(229,231,235), the same gray-200 the Nuxt
+ *     storefront used. No border rules here; they would have changed nothing.
+ *   - The footer links already render gray-500, because the visible text is
+ *     an inner .elementor-icon-list-text span, not the <a> around it. Reading
+ *     the anchor's colour alone said slate-900 and was misleading.
+ *
+ * What was actually wrong is below.
+ * -------------------------------------------------------------------------- */
+
+/* The search field is the one control on the site with square corners -
+   0px against 8px everywhere else - and it is the most used control in the
+   header. Same vocabulary as every other input in the preview. */
+.novel-preview #masthead input.search-field,
+.novel-preview input[type="search"].search-field {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.5rem;
+	padding-left: 0.875rem;
+	padding-right: 0.875rem;
+}
+
+.novel-preview #masthead input.search-field:focus,
+.novel-preview input[type="search"].search-field:focus {
+	background: #fff;
+	border-color: var(--primary, #002888);
+}
+
+/* The main menu is rgb(8,0,0) - a hand-picked near-black with a red cast
+   that appears nowhere else. slate-900, as the product titles and headings
+   already use. */
+.novel-preview #masthead .main-navigation > div > ul > li > a {
+	color: #0f172a;
+}
+
+/* Footer column headings are 12px/700 in PURE black with 2px of tracking.
+   The Nuxt footer used 14px/600 gray-800 with tracking-wider, and pure black
+   is darker than anything else on the page. */
+.novel-preview #colophon .elementor-heading-title {
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: #1f2937;
+	letter-spacing: 0.05em;
+}
+
+/* Footer links get the site blue on hover, which they had no hover state
+   for at all - the only way to tell a footer link is a link was the cursor. */
+.novel-preview #colophon .elementor-icon-list-item a:hover .elementor-icon-list-text {
+	color: var(--primary, #002888);
+}
+
+/* Footer icon lists are align-items:center, which is right until the label
+   wraps - then the icon floats into the gap between the two lines instead of
+   sitting beside the first one. Three items do this today, all under
+   SERVICES ("Battery Sales & Installation" and friends), each with its icon
+   16px below where it belongs.
+   The 8.5px is derived, not guessed: a 14px icon centred on a 31px line is
+   (31 - 14) / 2, which leaves the single-line items exactly where they are.
+   The <a> needs this as well as the <li>, and that is the whole trick: the
+   icon and the text are children of the ANCHOR, not of the list item, so
+   aligning the <li> alone measurably changes nothing - it moved the icons
+   DOWN another 4px, because a top margin under align-items:center shifts
+   the box by half the margin. Elementor's own rule names both, which is
+   what gave it away. */
+.novel-preview #colophon .elementor-icon-list-item,
+.novel-preview #colophon .elementor-icon-list-item a {
+	align-items: flex-start;
+}
+
+.novel-preview #colophon .elementor-icon-list-item .elementor-icon-list-icon {
+	margin-top: 8.5px;
+}
