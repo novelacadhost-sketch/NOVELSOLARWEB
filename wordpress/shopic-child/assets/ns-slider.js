@@ -27,8 +27,10 @@
 
 	var AUTOPLAY_MS = 3500;
 	var SLIDE_MS = 500;
-	var SWIPE_MIN = 40;   // px of travel before a drag counts as a swipe
-	var AXIS_LOCK = 8;    // px before deciding a drag is horizontal or vertical
+	var SWIPE_MIN = 40;        // px of travel before a flick counts at all
+	var AXIS_LOCK = 8;         // px before deciding a drag is horizontal
+	var COMMIT_FRACTION = 0.15; // of the container's width, to change slide
+	var FLICK_SPEED = 0.5;     // px per ms that counts as a flick
 
 	function init() {
 		var container = document.querySelector( '.ns-slider-container' );
@@ -136,7 +138,8 @@
 		} );
 
 		var timer = null;
-		var held = false; // pointer or keyboard focus is on the slider
+		var held = false;     // pointer or keyboard focus is on the slider
+		var dragging = false; // a finger or button is down on the track
 
 		function stop() {
 			if ( timer ) {
@@ -147,7 +150,7 @@
 
 		function start() {
 			stop();
-			if ( ! motionOK || held || document.hidden ) {
+			if ( ! motionOK || held || dragging || document.hidden ) {
 				return;
 			}
 			timer = window.setInterval( function () {
@@ -217,63 +220,119 @@
 			}
 		} );
 
-		// Swipe. pan-y keeps vertical scrolling with the browser and sends
-		// horizontal gestures here; nothing calls preventDefault, so a scroll
-		// that starts on the slider still scrolls the page.
+		// Drag and swipe. The track follows the pointer during the gesture and
+		// settles on release, which is what makes it read as a carousel rather
+		// than two arrows with a shortcut.
+		//
+		// touch-action: pan-y keeps vertical scrolling with the browser and
+		// hands horizontal gestures to us, so preventDefault below can stop
+		// text selection and the browser's own image dragging without ever
+		// blocking a scroll that happens to start on a slide.
 		track.style.touchAction = 'pan-y';
+
+		// Images and links are natively draggable, and a drag that starts on
+		// one hands the gesture to the browser - you get a drag ghost instead
+		// of a moving slide.
+		var draggables = track.querySelectorAll( 'img, a' );
+		for ( var d = 0; d < draggables.length; d++ ) {
+			draggables[ d ].setAttribute( 'draggable', 'false' );
+		}
+
 		var startX = 0;
 		var startY = 0;
-		var down = false;
+		var startAt = 0;
+		var dx = 0;
 		var axis = '';
 		var swiped = false;
 
+		function endDrag() {
+			dragging = false;
+			axis = '';
+			track.style.userSelect = '';
+		}
+
 		track.addEventListener( 'pointerdown', function ( e ) {
-			if ( e.pointerType === 'mouse' && e.button !== 0 ) {
+			if ( busy || ( e.pointerType === 'mouse' && e.button !== 0 ) ) {
 				return;
 			}
-			down = true;
+			dragging = true;
 			axis = '';
 			swiped = false;
+			dx = 0;
 			startX = e.clientX;
 			startY = e.clientY;
+			startAt = e.timeStamp;
+			stop(); // hold the rotation while a finger is down
 		} );
 
 		window.addEventListener( 'pointermove', function ( e ) {
-			if ( ! down ) {
+			if ( ! dragging ) {
 				return;
 			}
-			var dx = e.clientX - startX;
-			var dy = e.clientY - startY;
+			var mx = e.clientX - startX;
+			var my = e.clientY - startY;
 			if ( ! axis ) {
-				if ( Math.abs( dx ) < AXIS_LOCK && Math.abs( dy ) < AXIS_LOCK ) {
+				if ( Math.abs( mx ) < AXIS_LOCK && Math.abs( my ) < AXIS_LOCK ) {
 					return;
 				}
-				axis = Math.abs( dx ) > Math.abs( dy ) ? 'x' : 'y';
+				// Decide once, and stay decided: a drifting thumb must not flip
+				// a page scroll into a slide change halfway through.
+				axis = Math.abs( mx ) > Math.abs( my ) ? 'x' : 'y';
+				if ( axis === 'x' ) {
+					track.style.transition = 'none';
+					track.style.userSelect = 'none';
+				}
 			}
-			if ( axis === 'x' ) {
-				swiped = true;
-			}
-		} );
-
-		window.addEventListener( 'pointerup', function ( e ) {
-			if ( ! down ) {
-				return;
-			}
-			down = false;
 			if ( axis !== 'x' ) {
 				return;
 			}
-			var dx = e.clientX - startX;
-			if ( Math.abs( dx ) >= SWIPE_MIN ) {
+			swiped = true;
+			dx = mx;
+			if ( e.cancelable ) {
+				e.preventDefault();
+			}
+			// Percentage and pixels together: the slide position stays in the
+			// same units as everywhere else, and the finger offset rides on top.
+			track.style.transform = 'translateX(calc(-' + ( index * 100 ) + '% + ' + dx + 'px))';
+		} );
+
+		window.addEventListener( 'pointerup', function ( e ) {
+			if ( ! dragging ) {
+				return;
+			}
+			var wasHorizontal = ( axis === 'x' );
+			endDrag();
+			if ( ! wasHorizontal ) {
+				start();
+				return;
+			}
+			var width = container.clientWidth || 1;
+			var elapsed = Math.max( 1, e.timeStamp - startAt );
+			// Commit on distance OR on speed, so a quick flick counts even
+			// though it never travels far.
+			var far = Math.abs( dx ) > width * COMMIT_FRACTION;
+			var flick = ( Math.abs( dx ) / elapsed ) > FLICK_SPEED && Math.abs( dx ) > SWIPE_MIN;
+			if ( far || flick ) {
 				step( dx < 0 ? 1 : -1 );
+			} else {
+				// Not far enough: animate back to where it started.
+				track.style.transition = stepMs ? ( 'transform ' + stepMs + 'ms ease-in-out' ) : 'none';
+				place();
+				start();
 			}
 		} );
 
 		window.addEventListener( 'pointercancel', function () {
-			down = false;
+			if ( ! dragging ) {
+				return;
+			}
+			endDrag();
+			track.style.transition = stepMs ? ( 'transform ' + stepMs + 'ms ease-in-out' ) : 'none';
+			place();
+			start();
 		} );
 
-		// Without this, swiping across a slide also follows the link under the
+		// Without this, a drag across a slide also follows the link under the
 		// finger, so every swipe would open a product page.
 		track.addEventListener( 'click', function ( e ) {
 			if ( swiped ) {
