@@ -231,6 +231,31 @@ add_filter( 'woocommerce_product_categories_widget_args', 'novelsolar_shop_categ
 add_filter( 'woocommerce_enable_order_notes_field', '__return_false' );
 
 /**
+ * Homepage promo slider behaviour.
+ *
+ * The slides and their styling live in the Elementor template; only the script
+ * is here. Loaded site-wide on purpose rather than on is_front_page(): the
+ * slider sits in a HEADER template, so where it renders is a display condition
+ * someone can change in Elementor, and a conditional enqueue would then fail
+ * silently. The script does nothing when the markup is absent.
+ */
+function novelsolar_enqueue_promo_slider() {
+	$rel = '/assets/ns-slider.js';
+	$abs = get_stylesheet_directory() . $rel;
+	if ( ! file_exists( $abs ) ) {
+		return;
+	}
+	wp_enqueue_script(
+		'novelsolar-promo-slider',
+		get_stylesheet_directory_uri() . $rel,
+		array(),
+		filemtime( $abs ),
+		true
+	);
+}
+add_action( 'wp_enqueue_scripts', 'novelsolar_enqueue_promo_slider' );
+
+/**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
  */
