@@ -252,6 +252,17 @@ function novelsolar_enqueue_promo_slider() {
 		filemtime( $abs ),
 		true
 	);
+
+	$css_rel = '/assets/ns-slider.css';
+	$css_abs = get_stylesheet_directory() . $css_rel;
+	if ( file_exists( $css_abs ) ) {
+		wp_enqueue_style(
+			'novelsolar-promo-slider',
+			get_stylesheet_directory_uri() . $css_rel,
+			array(),
+			filemtime( $css_abs )
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'novelsolar_enqueue_promo_slider' );
 

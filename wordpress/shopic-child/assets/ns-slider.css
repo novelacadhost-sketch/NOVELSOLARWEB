@@ -1,0 +1,250 @@
+/**
+ * Homepage promo slider styling.
+ *
+ * Lifted verbatim out of the inline <style> in the Elementor template
+ * ("HeaderBuilder 1", post 6319) so it is cacheable, reviewable and in git
+ * like the behaviour already is. Not a restyle: every rule below is Davies',
+ * byte for byte, and the computed styles were compared either side of the
+ * move at 1630px and 375px.
+ *
+ * It is enqueued into <head>, where the inline copy sat in the <body> - so a
+ * rule here loses a tie it used to win on document order. That was checked
+ * rather than assumed, and nothing in the slider changed.
+ *
+ * The slides themselves are still Elementor content; only this styling moved.
+ */
+
+
+    .ns-slider-container {
+        position: relative;
+        width: 100%;
+        max-width: 1400px; /* Stretches wide across desktop screens */
+        margin: 0 auto;
+        overflow: hidden;
+        background-color: transparent; /* Blends into plain white webpage */
+    }
+
+    .ns-slider-track {
+        display: flex;
+        transition: transform 0.5s ease-in-out;
+        width: 100%;
+    }
+
+    .ns-slide {
+        min-width: 100%;
+        min-height: 60vh; /* Takes up significant vertical space */
+        box-sizing: border-box;
+        display: flex; /* Flexbox Layout */
+        align-items: stretch; /* Ensure columns stretch to fill height */
+    }
+
+    .ns-slide-image {
+        width: 50%; /* Image takes 50% width */
+        display: flex; /* Helps image fill container properly */
+        padding: 0 60px; /* Safe Zone for Arrows */
+        box-sizing: border-box;
+        justify-content: center; /* Center the constrained image horizontally */
+        align-items: center; /* Center the constrained image vertically */
+    }
+
+    .ns-slide-image img {
+        width: 100%;
+        height: 100%; /* Fill container height */
+        max-width: 450px; /* Constrain the Image Size */
+        max-height: 450px;
+        object-fit: contain; /* Don't distort, fit inside */
+        mix-blend-mode: multiply; /* Blend white backgrounds */
+        display: block;
+    }
+
+    .ns-slide-content {
+        width: 50%; /* Text takes 50% width */
+        padding: 60px 5%; /* Breathes well */
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center; /* Vertically center content */
+    }
+
+    .ns-slide-content h3 {
+        margin: 0 0 15px 0;
+        color: #333; /* Dark gray/black */
+        font-size: 36px; /* Much larger and prominent */
+        text-transform: uppercase;
+        font-weight: bold;
+        line-height: 1.2;
+    }
+
+    /* Sleek Header Color Variations */
+    .ns-slide-content h3.ns-color-blue {
+        background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .ns-slide-content h3.ns-color-orange {
+        background: linear-gradient(90deg, #f12711 0%, #f5af19 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .ns-slide-content h3.ns-color-red {
+        background: linear-gradient(90deg, #cb2d3e 0%, #ef473a 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .ns-slide-content h3.ns-color-green {
+        background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .ns-slide-content h3.ns-color-whatsapp {
+        color: #25D366;
+    }
+
+    .ns-slide-content p {
+        margin: 0 0 25px 0;
+        color: #555; /* Standard dark gray */
+        font-size: 18px; /* High readability */
+        line-height: 1.6; /* Good line height */
+        text-align: left; /* Left-aligned */
+    }
+
+    .ns-btn {
+        display: inline-block;
+        background-color: #25D366; /* Solid bright green */
+        color: #ffffff;
+        padding: 14px 28px;
+        text-decoration: none;
+        border-radius: 6px; /* Rounded corners */
+        font-weight: bold;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+        border: none; /* Flat design */
+        align-self: flex-start; /* Stops button from stretching full width on desktop */
+    }
+
+    .ns-btn:hover {
+        background-color: #128C7E; /* Deeper solid green on hover */
+    }
+
+    /* Navigation Buttons */
+    .ns-slider-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, 0.8) !important;
+        border: none !important;
+        color: #333 !important;
+        font-size: 24px !important;
+        cursor: pointer;
+        padding: 10px 15px !important;
+        border-radius: 50% !important;
+        transition: background 0.3s;
+        z-index: 10;
+        
+        /* WordPress Theme Resets */
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        box-shadow: none !important;
+        width: auto !important;
+        height: auto !important;
+        line-height: 1 !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+    }
+
+    .ns-slider-btn:hover {
+        background: white !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+    }
+
+    /* Prevent pseudo-element overrides (common in WP themes for arrows) */
+    .ns-slider-btn::before, 
+    .ns-slider-btn::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    .ns-prev-btn { left: 0; } /* Sit cleanly on far left edge */
+    .ns-next-btn { right: 0; } /* Sit cleanly on far right edge */
+
+    /* Laptop adjustments (< 1200px) */
+    @media (max-width: 1200px) {
+        .ns-slide-content {
+            padding: 40px 4%; /* Decrease massive padding */
+        }
+        .ns-slide-content h3 {
+            font-size: 32px; /* Reduce typography slightly */
+        }
+        .ns-slide-content p {
+            font-size: 16px;
+        }
+    }
+
+    /* Tablet adjustments (< 992px) */
+    @media (max-width: 992px) {
+        .ns-slide {
+            flex-direction: column; /* Image stacks on top of text */
+            min-height: auto;
+        }
+
+        .ns-slide-image {
+            width: 100%;
+            min-height: 350px; /* Keep image visible */
+        }
+
+        .ns-slide-content {
+            width: 100%;
+            text-align: center; /* Center-align text */
+            padding: 50px 8%;
+            align-items: center; /* Centers the button horizontally */
+        }
+
+        .ns-slide-content p {
+            text-align: center; /* Center-align paragraph */
+        }
+        .ns-btn {
+            align-self: center;
+        }
+    }
+
+    /* Mobile adjustments (< 768px) */
+    @media (max-width: 768px) {
+        .ns-slide-image {
+            min-height: 250px;
+        }
+
+        .ns-slide-content {
+            padding: 30px 60px; /* Ensure navigation arrows don't overlap text */
+            display: flex;
+            flex-direction: column;
+            align-items: center;    /* Center everything horizontally */
+            justify-content: center;
+            text-align: center;
+        }
+
+        
+
+        .ns-slide-content h3 {
+            font-size: 24px; /* Further reduce typography */
+        }
+
+        .ns-slide-content p {
+            font-size: 15px; /* Further reduce typography */
+        }
+
+       .ns-btn {
+            align-self: center; /* This overrides flex-start and centers it! */
+            margin-top: 10px;
+        }
+
+    }
+
+
