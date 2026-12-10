@@ -175,6 +175,11 @@ function nsp_preview_locate_template( $template, $template_name, $template_path 
 require_once NSP_PREVIEW_DIR . '/stock.php';
 
 /**
+ * Shop archive: products a page, sidebar composition, one category a card.
+ */
+require_once NSP_PREVIEW_DIR . '/shop.php';
+
+/**
  * body.novel-preview, so preview CSS can scope itself and nothing leaks if a
  * rule is ever copied into the live stylesheet by accident.
  */

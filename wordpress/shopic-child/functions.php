@@ -140,8 +140,17 @@ add_filter( 'wp_get_attachment_image_attributes', function( $attr, $attachment, 
  * them a new id. Names survived that; ids did not. A name that stops resolving
  * drops out of the list rather than breaking it.
  */
-function novelsolar_shop_category_widget_args( $args ) {
-	$wanted = array(
+/**
+ * The merchandising categories, in the order they are shown.
+ *
+ * Shared by the sidebar widget filter and the preview's product cards so the
+ * two cannot drift. Matched on NAME, not id: these sections were once deleted
+ * from Bitrix and re-added, which gave every one of them a new id.
+ *
+ * @return string[] Category names.
+ */
+function novelsolar_merchandising_category_names() {
+	return array(
 		'Solar Panels',
 		'Inverters',
 		'Batteries',
@@ -156,9 +165,26 @@ function novelsolar_shop_category_widget_args( $args ) {
 		'Accessories',
 		'Solar Solutions',
 	);
+}
+
+/**
+ * The same list as term ids, in merchandising order.
+ *
+ * A name that no longer resolves drops out rather than breaking the list.
+ * Resolved once per request: get_term_by() is cached by WordPress, but the
+ * htmlentities() retry is not free and this runs per product card.
+ *
+ * @return int[] Term ids, possibly empty.
+ */
+function novelsolar_merchandising_term_ids() {
+	static $ids = null;
+
+	if ( null !== $ids ) {
+		return $ids;
+	}
 
 	$ids = array();
-	foreach ( $wanted as $name ) {
+	foreach ( novelsolar_merchandising_category_names() as $name ) {
 		$term = get_term_by( 'name', $name, 'product_cat' );
 		if ( ! $term ) {
 			$term = get_term_by( 'name', htmlentities( $name, ENT_QUOTES, 'UTF-8' ), 'product_cat' );
@@ -167,6 +193,12 @@ function novelsolar_shop_category_widget_args( $args ) {
 			$ids[] = (int) $term->term_id;
 		}
 	}
+
+	return $ids;
+}
+
+function novelsolar_shop_category_widget_args( $args ) {
+	$ids = novelsolar_merchandising_term_ids();
 
 	// Never hand back an empty include: that would list every category again,
 	// which is the opposite of the failure you want from a curation filter.
