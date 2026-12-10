@@ -184,6 +184,21 @@ function novelsolar_shop_category_widget_args( $args ) {
 add_filter( 'woocommerce_product_categories_widget_args', 'novelsolar_shop_category_widget_args' );
 
 /**
+ * Keep the checkout Order Notes field hidden.
+ *
+ * It was hidden by the Checkout Field Editor plugin, which also carried a
+ * second, hand-typed pickup-branch dropdown. That list had gone stale - it
+ * still offered Ikeja, Sangotedo and Kano, all closed, and was missing six
+ * branches that are open - and it asked the customer for a branch a second
+ * time, in free text with no Bitrix id, so the answer could not resolve a
+ * warehouse or reach a branch manager. The plugin was deactivated; the
+ * branch question is now asked once, by novelsolar-order-bridge, whose list
+ * is generated from app/utils/locations.ts and sends the iblock 28 id.
+ * Hiding order notes was the only other thing that plugin did.
+ */
+add_filter( 'woocommerce_enable_order_notes_field', '__return_false' );
+
+/**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
  */
