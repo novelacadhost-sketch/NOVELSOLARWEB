@@ -704,6 +704,17 @@
 	color: #0f172a;
 }
 
+/* Both tables right-align their value column, which is right for a money
+   figure and wrong for a list of choices: it set the fulfilment options
+   ragged-left and, because the radio follows its label in source order, put
+   the control AFTER the sentence it belongs to — you read the option, then
+   hunt for the button at the end of the line. Left-aligning just this row
+   leads with the radio and leaves every amount where it was. */
+.novel-preview .cart_totals .shipping td,
+.novel-preview.woocommerce-checkout .woocommerce-checkout-review-order-table .shipping td {
+	text-align: left;
+}
+
 .novel-preview .woocommerce-shipping-methods {
 	margin: 0;
 	padding: 0;
@@ -711,15 +722,58 @@
 }
 
 .novel-preview .woocommerce-shipping-methods li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0.5rem 0.5rem;
 	margin-bottom: 0.5rem;
 	font-size: 0.8125rem;
 	line-height: 1.45;
+	text-align: left;
+}
+
+/* flex: none, or the radio is squeezed to nothing by a long label. */
+.novel-preview .woocommerce-shipping-methods li input[type="radio"] {
+	flex: none;
+	margin-top: 0.2rem;
+}
+
+/* min-width: 0 lets the label wrap inside the row instead of forcing it wider
+   than the cell — the usual flex min-content floor.
+
+   The real <input> here is position:absolute at 1x1px — screen-reader-only —
+   and the radio you actually see is label::after, a 13px static box that
+   therefore flows at the END of the sentence. That read acceptably while the
+   cell was right-aligned, but the payment methods immediately below lead with
+   their control, so the same screen asked twice in two different shapes.
+   Making the label a flex row turns ::after into a flex item, and order: -1
+   moves it in front of the text without touching the markup. */
+.novel-preview .woocommerce-shipping-methods li label {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	flex: 1 1 0;
+	min-width: 0;
+	margin: 0;
+}
+
+.novel-preview .woocommerce-shipping-methods li label::after {
+	order: -1;
+	flex: none;
+	margin-top: 0.15rem;
+}
+
+/* The note is a sibling of the label inside the li, so it would become a
+   third flex item on the same row; it belongs under the option it explains. */
+.novel-preview .woocommerce-shipping-methods li .nsob-delivery-note {
+	flex-basis: 100%;
 }
 
 .novel-preview .nsob-delivery-note {
 	margin: 0.25rem 0 0;
 	font-size: 0.75rem;
 	line-height: 1.45;
+	text-align: left;
 	color: var(--text, #64748b);
 }
 
