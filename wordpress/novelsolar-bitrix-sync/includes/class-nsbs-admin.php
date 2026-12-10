@@ -402,6 +402,28 @@ class NSBS_Admin {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row">Brand tags</th>
+						<td>
+							<label>
+								<input type="checkbox" name="brand_tags" value="1" <?php checked( $s['brand_tags'], 'yes' ); ?>>
+								Tag each product with the brand named in its title
+							</label>
+							<p class="description">
+								The partner pages (PowerChina, Itel, Livoltek, Haisic&hellip;) show a
+								grid of that brand's products. Those grids used to read a brand
+								<em>category</em>, which does not survive: this plugin <strong>sets</strong>
+								a product's categories on every sync, so a brand filed alongside the
+								real one is wiped on the next run &mdash; which is why those pages went
+								empty. A <strong>tag</strong> is never touched by the sync, so it holds.<br>
+								Brands come from <code>includes/brands.php</code> and are matched in the
+								product title, misspellings included. Only those brands are ever added
+								or removed; any other tag you have put on a product is left alone.<br>
+								The next sync re-saves <strong>every</strong> product once, so expect one
+								long run.
+							</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row">Products with no price</th>
 						<td>
 							<select name="zero_price">

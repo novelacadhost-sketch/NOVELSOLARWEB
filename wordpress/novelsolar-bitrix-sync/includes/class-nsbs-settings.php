@@ -43,6 +43,10 @@ class NSBS_Settings {
 			// field, not just the one that changed, so a price or a name set by
 			// hand in WooCommerce disappears with no warning.
 			'protect_edits'    => 'yes',
+			// Off by default, like grouping: switching it on re-saves every
+			// product once to tag it, which is a deliberate click, not an
+			// upgrade side effect.
+			'brand_tags'       => 'no',
 			'enabled'          => 'yes',
 		);
 	}
@@ -97,7 +101,7 @@ class NSBS_Settings {
 		// run half-applied; below 5 the chain takes longer than the cron window.
 		$clean['batch_size'] = max( 5, min( 100, $batch ?: $defaults['batch_size'] ) );
 
-		foreach ( array( 'import_images', 'set_sku', 'skip_services', 'enabled', 'auto_publish', 'group_categories', 'protect_edits' ) as $flag ) {
+		foreach ( array( 'import_images', 'set_sku', 'skip_services', 'enabled', 'auto_publish', 'group_categories', 'protect_edits', 'brand_tags' ) as $flag ) {
 			$clean[ $flag ] = ! empty( $input[ $flag ] ) ? 'yes' : 'no';
 		}
 

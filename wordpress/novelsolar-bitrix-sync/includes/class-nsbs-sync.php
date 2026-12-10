@@ -27,6 +27,12 @@ class NSBS_Sync {
 	private static $instance = null;
 	private $term_cache = array();
 
+	/** Brand tag name => term id, for this run. */
+	private $tag_cache = array();
+
+	/** Brand list, loaded from includes/brands.php once. */
+	private $brands = null;
+
 	/** Lazily loaded from includes/category-map.php; null until first use. */
 	private $category_map = null;
 
@@ -328,6 +334,10 @@ class NSBS_Sync {
 			// reaches resolve_term(). Without this, switching grouping on would
 			// leave all 1,400-odd products on their old terms indefinitely.
 			NSBS_Settings::is( 'group_categories' ),
+			// And again: a product skipped by hash never reaches the brand
+			// tagging below, so without this, switching tagging on would tag
+			// nothing until each product changed for some other reason.
+			NSBS_Settings::is( 'brand_tags' ),
 		) ) );
 
 		if ( $existing_id && get_post_meta( $existing_id, NSBS_META_HASH, true ) === $hash ) {
@@ -387,6 +397,8 @@ class NSBS_Sync {
 			$product->set_category_ids( array( $term_id ) );
 			$wrote[] = 'categories';
 		}
+
+		$this->apply_brand_tags( $product, $name );
 
 		if ( $is_new && NSBS_Settings::is( 'set_sku' ) ) {
 			$sku = 'BX-' . $bitrix_id;
@@ -703,6 +715,128 @@ class NSBS_Sync {
 		}
 
 		return isset( $this->category_map['fallback'] ) ? $this->category_map['fallback'] : $section;
+	}
+
+	/** The brand list, loaded once. */
+	private function brands() {
+		if ( null === $this->brands ) {
+			// No brands rather than a fatal: this runs inside a sync, and a
+			// missing file or constant must cost tags, not the whole run.
+			$this->brands = array();
+			if ( defined( 'NSBS_DIR' ) ) {
+				$file = NSBS_DIR . 'includes/brands.php';
+				$list = file_exists( $file ) ? include $file : array();
+				if ( is_array( $list ) ) {
+					$this->brands = $list;
+				}
+			}
+		}
+
+		return $this->brands;
+	}
+
+	/**
+	 * Which brand a product name states, or '' for none.
+	 *
+	 * Word boundaries matter: without them "itel" matches inside unrelated
+	 * words. A space in an alias also matches a hyphen, because the same brand
+	 * is written both ways. When a name matches more than one alias the longest
+	 * wins, so a specific spelling beats a short one that happens to be inside
+	 * it.
+	 */
+	public function brand_for_name( $name ) {
+		$name = (string) $name;
+		if ( '' === trim( $name ) ) {
+			return '';
+		}
+
+		$best     = '';
+		$best_len = 0;
+		foreach ( $this->brands() as $brand => $aliases ) {
+			foreach ( (array) $aliases as $alias ) {
+				$alias = trim( (string) $alias );
+				if ( '' === $alias ) {
+					continue;
+				}
+				// preg_quote leaves a space alone, so this replaces the real
+				// space, not an escaped one.
+				$pattern = '/\\b' . str_replace( ' ', '[\s-]+', preg_quote( $alias, '/' ) ) . '\\b/iu';
+				if ( preg_match( $pattern, $name ) && strlen( $alias ) > $best_len ) {
+					$best     = $brand;
+					$best_len = strlen( $alias );
+				}
+			}
+		}
+
+		return $best;
+	}
+
+	/**
+	 * Put the brand stated in the name on the product as a tag.
+	 *
+	 * Tags, not categories, and that is the whole point: the sync SETS a
+	 * product's categories, so anything else filed there is wiped on the next
+	 * run - which is exactly how the partner pages emptied themselves. Nothing
+	 * here touches a tag that is not a brand in the list, so a tag somebody
+	 * added by hand survives.
+	 */
+	private function apply_brand_tags( $product, $name ) {
+		if ( ! NSBS_Settings::is( 'brand_tags' ) || ! $this->brands() ) {
+			return;
+		}
+
+		$wanted = $this->brand_for_name( $name );
+		$keep   = array();
+		$known  = array();
+		foreach ( array_keys( $this->brands() ) as $brand ) {
+			$known[ strtolower( $brand ) ] = true;
+		}
+
+		foreach ( (array) $product->get_tag_ids() as $tag_id ) {
+			$term = get_term( (int) $tag_id, 'product_tag' );
+			if ( ! $term || is_wp_error( $term ) ) {
+				continue;
+			}
+			// Drop only OUR brand tags, so a rename re-files the product and a
+			// tag nobody here manages is left where it is.
+			if ( isset( $known[ strtolower( $term->name ) ] ) ) {
+				continue;
+			}
+			$keep[] = (int) $tag_id;
+		}
+
+		if ( '' !== $wanted ) {
+			$tag_id = $this->resolve_tag( $wanted );
+			if ( $tag_id ) {
+				$keep[] = $tag_id;
+			}
+		}
+
+		$product->set_tag_ids( array_values( array_unique( $keep ) ) );
+	}
+
+	/** Find or create a brand tag, cached for the run. */
+	private function resolve_tag( $name ) {
+		if ( isset( $this->tag_cache[ $name ] ) ) {
+			return $this->tag_cache[ $name ];
+		}
+
+		$existing = get_term_by( 'name', $name, 'product_tag' );
+		if ( $existing && ! is_wp_error( $existing ) ) {
+			$this->tag_cache[ $name ] = (int) $existing->term_id;
+			return $this->tag_cache[ $name ];
+		}
+
+		$created = wp_insert_term( $name, 'product_tag' );
+		if ( is_wp_error( $created ) ) {
+			// A concurrent run may have created it between the read and write.
+			$retry = get_term_by( 'name', $name, 'product_tag' );
+			$this->tag_cache[ $name ] = ( $retry && ! is_wp_error( $retry ) ) ? (int) $retry->term_id : 0;
+			return $this->tag_cache[ $name ];
+		}
+
+		$this->tag_cache[ $name ] = (int) $created['term_id'];
+		return $this->tag_cache[ $name ];
 	}
 
 	private function resolve_term( array $row ) {

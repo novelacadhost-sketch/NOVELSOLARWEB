@@ -88,6 +88,36 @@ from `shared/productCategories.ts`, the file the website reads, via
 copy has gone stale, so adding a Bitrix section cannot silently leave the two
 shops disagreeing.
 
+## Brands
+
+A product's **category** is owned by this plugin: every sync *sets* it, so a
+second category filed alongside the real one is wiped on the next run. That is
+not a hypothetical — it is why the partner pages (PowerChina, Itel, Livoltek,
+Haisic) went empty. Their product grids read a brand category like
+`itel-inverter`, the sync overwrote it, and the only products left in those
+categories were old ones carried over from before the plugin, which it cannot
+see and so never touched.
+
+Switch on **Tag each product with the brand named in its title** and the brand
+is written as a **tag** instead. Nothing in the sync sets tags wholesale, so a
+brand tag holds, and the grids can be pointed at it once and left alone.
+
+Brands live in `includes/brands.php`, keyed by the tag a customer sees, with the
+spellings that appear in real product names. Misspellings are listed on purpose:
+the catalogue genuinely contains *Hthium* and *livlotek*, and a product the
+brand page misses is worse than an alias that looks wrong in the file. Matching
+is case-insensitive and on word boundaries, so `itel` does not match inside
+*Mitel*; a space in an alias also matches a hyphen, so `power china` catches
+*Power-China*.
+
+**Only the brands in that file are ever added or removed.** Any other tag on a
+product is left exactly where it is — the plugin owns the brand, not the tag
+list. If a product is renamed from one brand to another, its old brand tag goes
+and the new one arrives; everything else is untouched.
+
+Off by default, and part of the content hash like the settings above, so
+switching it on tags every product on the next sync. Expect one long run.
+
 ## Install
 
 1. Copy the `novelsolar-bitrix-sync` folder into `wp-content/plugins/`, or upload
