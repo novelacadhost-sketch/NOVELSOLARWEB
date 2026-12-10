@@ -503,4 +503,370 @@
 
 /* --------------------------------------------------------------------------
  * Cart and checkout
+ *
+ * Measured on the live pages with a real session cart, as with the earlier
+ * slices. What is here is one defect and one shape.
+ *
+ * THE DEFECT. shopic's own style.css carries, for every table on the site:
+ *
+ *     table td, table th { ...; word-break: break-all; }
+ *
+ * break-all permits a break between ANY two characters, so it splits inside
+ * words and, worse, inside numbers. The cart rendered a line total as
+ * "N48,000.0" / "0" and a product name as "ROCK 3 PLU" / "S"; the checkout
+ * review split "HAISIC" across two lines. A price broken mid-figure is not a
+ * cosmetic problem — it is the number the customer is being asked to pay.
+ * Elementor's stylesheet does the same to the header cart amount, which is on
+ * every page of the site. overflow-wrap: break-word keeps the original intent
+ * (a long unbroken token must not overflow its cell) without licensing a
+ * break mid-number.
+ *
+ * It must be break-word and NOT anywhere, which is what this was first
+ * written as. The two break identically once a line is too long, but
+ * `anywhere` also counts toward min-content width, so a table column is free
+ * to shrink to about one character — and `auto` table layout promptly did,
+ * rendering the Quantity heading as "QUANTIT" / "Y". `break-word` leaves
+ * min-content at the longest word, so the column cannot collapse under it.
+ *
+ * Worth knowing for next time: reading this out of the browser was the
+ * unreliable route. Walking document.styleSheets reported 67 sheets, none
+ * CORS-blocked, and no word-break declaration anywhere — while the computed
+ * style on the cells plainly said break-all. Downloading the 46 stylesheets
+ * the page links and grepping them found the rule immediately. Trust the
+ * served CSS over the CSSOM.
+ *
+ * THE SHAPE. Cart totals, order review and payment are the three panels that
+ * carry the money, and not one reads as a panel: cart totals is a bare 6px
+ * grey border, order review and payment have no background at all. The Nuxt
+ * storefront (recovered from bae29ab^) put each on the same white card it
+ * used everywhere else — 16px radius, 1px #f3f4f6, a hairline shadow — which
+ * is what the shop cards and the product gallery already use here.
  * -------------------------------------------------------------------------- */
+
+/* --- the break-all defect ----------------------------------------------- */
+
+.novel-preview table td,
+.novel-preview table th {
+	word-break: normal;
+	overflow-wrap: break-word;
+}
+
+/* A price is short and must never break at all — a wrapped figure is misread
+   far more easily than a wrapped word. Covers both pages and the header cart
+   amount, which Elementor breaks the same way site-wide. */
+.novel-preview .woocommerce-Price-amount,
+.novel-preview .site-header-cart .amount {
+	word-break: normal;
+	overflow-wrap: normal;
+	white-space: nowrap;
+}
+
+/* --- form controls, shared by both pages -------------------------------- */
+
+/* shopic renders inputs square-cornered on a warm grey (#f8f6f6). The Nuxt
+   forms used an 8px radius on cool slate-50 with a slate-200 hairline, which
+   is also what the rest of this sheet is built from. */
+.novel-preview .woocommerce form .form-row input.input-text,
+.novel-preview .woocommerce form .form-row textarea,
+.novel-preview .woocommerce form .form-row select,
+.novel-preview.woocommerce-cart .coupon input.input-text,
+.novel-preview .select2-container .select2-selection--single {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.5rem;
+	padding: 0.75rem;
+	font-size: 0.875rem;
+	min-height: 48px;
+	box-sizing: border-box;
+}
+
+.novel-preview .woocommerce form .form-row textarea {
+	min-height: 96px;
+}
+
+.novel-preview .woocommerce form .form-row label {
+	display: block;
+	margin-bottom: 0.375rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: #334155;
+}
+
+/* The asterisk ships underlined, which reads as a link. */
+.novel-preview .woocommerce form .form-row .required {
+	color: var(--secondary, #ef4444);
+	text-decoration: none;
+	border: 0;
+}
+
+/* --- cart --------------------------------------------------------------- */
+
+/* Square 90px thumbnails against 16px-radius cards everywhere else. Matched
+   to the shop card and product gallery: letterboxed, never cropped, so a
+   portrait photo is not trimmed to a square. */
+.novel-preview.woocommerce-cart td.product-thumbnail img {
+	width: 80px;
+	height: 80px;
+	padding: 0.25rem;
+	object-fit: contain;
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	box-sizing: border-box;
+}
+
+.novel-preview.woocommerce-cart td.product-name a {
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+/* The line total is what the eye should land on; the unit price supports it.
+   Both were 14px/700 slate-900, indistinguishable from the product name. */
+.novel-preview.woocommerce-cart td.product-subtotal {
+	font-weight: 800;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-cart td.product-price {
+	color: var(--text, #64748b);
+	font-weight: 600;
+}
+
+.novel-preview.woocommerce-cart .quantity input.qty {
+	min-height: 40px;
+	padding: 0.25rem;
+	text-align: center;
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.5rem;
+	font-weight: 700;
+}
+
+/* The remove "x" is a destructive control sitting beside a quantity box; give
+   it a target and a colour that says so on hover. */
+.novel-preview.woocommerce-cart td.product-remove a.remove {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 9999px;
+	color: #94a3b8;
+}
+
+.novel-preview.woocommerce-cart td.product-remove a.remove:hover {
+	background: #fef2f2;
+	color: var(--secondary, #ef4444);
+}
+
+/* --- cart totals -------------------------------------------------------- */
+
+.novel-preview .cart_totals {
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	padding: 1.5rem;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview .cart_totals h2 {
+	margin: 0 0 1rem;
+	font-size: 0.875rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--text, #64748b);
+}
+
+/* The panel is already a card, so its inner table should not draw a second
+   set of boxes; and the cells inherit shopic's 1em 1.41575em padding, which
+   in a 296px column leaves almost no room for the shipping labels. */
+.novel-preview .cart_totals table,
+.novel-preview .cart_totals table td,
+.novel-preview .cart_totals table th {
+	border: 0;
+	padding: 0.5rem 0;
+}
+
+.novel-preview .cart_totals table th {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--text, #64748b);
+	width: 38%;
+}
+
+.novel-preview .cart_totals .order-total th,
+.novel-preview .cart_totals .order-total td {
+	padding-top: 0.875rem;
+	border-top: 1px solid #e2e8f0;
+	font-size: 1.125rem;
+	font-weight: 900;
+	color: #0f172a;
+}
+
+.novel-preview .woocommerce-shipping-methods {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.novel-preview .woocommerce-shipping-methods li {
+	margin-bottom: 0.5rem;
+	font-size: 0.8125rem;
+	line-height: 1.45;
+}
+
+.novel-preview .nsob-delivery-note {
+	margin: 0.25rem 0 0;
+	font-size: 0.75rem;
+	line-height: 1.45;
+	color: var(--text, #64748b);
+}
+
+/* --- buttons ------------------------------------------------------------ */
+
+/* One loud button per page. Proceed to checkout was 214px in a 296px column
+   while Update cart sat in near-black at 160px, so the two competed. */
+.novel-preview .wc-proceed-to-checkout a.checkout-button,
+.novel-preview.woocommerce-checkout #place_order {
+	display: block;
+	width: 100%;
+	padding: 1rem 1.25rem;
+	border-radius: 0.75rem;
+	font-size: 1rem;
+	font-weight: 800;
+	text-align: center;
+}
+
+/* Apply coupon needs the longer selector: shopic styles it as
+   `table.cart td.actions .coupon button[type='submit']`, which outweighs a
+   plain `.coupon button` — the border-radius below took and the background
+   did not, until this matched its shape. */
+.novel-preview.woocommerce-cart td.actions button[name="update_cart"],
+.novel-preview.woocommerce-cart table.cart td.actions .coupon button[type="submit"] {
+	background-color: #fff;
+	color: #334155;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	font-weight: 700;
+}
+
+.novel-preview.woocommerce-cart td.actions button[name="update_cart"]:hover:not(:disabled),
+.novel-preview.woocommerce-cart table.cart td.actions .coupon button[type="submit"]:hover {
+	background-color: #f8fafc;
+	color: #0f172a;
+}
+
+/* --- checkout ----------------------------------------------------------- */
+
+/* #payment is rendered INSIDE #order_review, so only the outer element gets
+   the card — nesting two would draw a box inside a box. */
+.novel-preview.woocommerce-checkout #order_review {
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	padding: 1.5rem;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview.woocommerce-checkout #payment {
+	margin-top: 1rem;
+	padding-top: 1rem;
+	border-top: 1px solid #e2e8f0;
+	background: transparent;
+}
+
+.novel-preview.woocommerce-checkout #payment ul.payment_methods {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	list-style: none;
+}
+
+.novel-preview.woocommerce-checkout #payment ul.payment_methods li.wc_payment_method {
+	margin: 0 0 0.5rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+}
+
+.novel-preview.woocommerce-checkout #payment ul.payment_methods li.wc_payment_method label {
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-checkout #payment .payment_box {
+	margin: 0.75rem 0 0;
+	padding: 0.75rem;
+	background: #f8fafc;
+	border-radius: 0.5rem;
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+.novel-preview.woocommerce-checkout #payment .payment_box::before {
+	display: none;
+}
+
+.novel-preview.woocommerce-checkout .woocommerce-checkout-review-order-table td,
+.novel-preview.woocommerce-checkout .woocommerce-checkout-review-order-table th {
+	padding: 0.625rem 0;
+	border: 0;
+}
+
+.novel-preview.woocommerce-checkout .woocommerce-checkout-review-order-table .order-total td,
+.novel-preview.woocommerce-checkout .woocommerce-checkout-review-order-table .order-total th {
+	padding-top: 0.875rem;
+	border-top: 1px solid #e2e8f0;
+	font-size: 1.125rem;
+	font-weight: 900;
+	color: #0f172a;
+}
+
+/* The login and coupon toggles ship as full-width saturated blue bars, two of
+   them stacked, and they are the first thing on the page — louder than the
+   Billing details heading and louder than Place order. They are useful, not
+   important. */
+.novel-preview.woocommerce-checkout .woocommerce-form-login-toggle .woocommerce-info,
+.novel-preview.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	color: #334155;
+	font-size: 0.875rem;
+	padding: 0.75rem 1rem;
+}
+
+.novel-preview.woocommerce-checkout .woocommerce-form-login-toggle .woocommerce-info::before,
+.novel-preview.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info::before {
+	display: none;
+}
+
+.novel-preview.woocommerce-checkout .woocommerce-form-login-toggle .woocommerce-info a,
+.novel-preview.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info a {
+	color: var(--primary, #002888);
+	font-weight: 700;
+}
+
+/* --- phones ------------------------------------------------------------- */
+
+/* shop_table_responsive stacks each row and labels the cells from data-title,
+   so the thumbnail column becomes a block of its own. */
+@media (max-width: 768px) {
+	.novel-preview.woocommerce-cart td.product-thumbnail img {
+		width: 64px;
+		height: 64px;
+	}
+
+	.novel-preview .cart_totals,
+	.novel-preview.woocommerce-checkout #order_review {
+		padding: 1.125rem;
+	}
+
+	.novel-preview.woocommerce-cart td.actions .coupon,
+	.novel-preview.woocommerce-cart td.actions .coupon input.input-text,
+	.novel-preview.woocommerce-cart td.actions .coupon button,
+	.novel-preview.woocommerce-cart td.actions button[name="update_cart"] {
+		width: 100%;
+	}
+}
