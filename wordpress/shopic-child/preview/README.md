@@ -101,13 +101,21 @@ The phone menu was worse than off-palette: a black panel with the current
 item in `#002888`, a contrast ratio of 1.3:1. It is now the white drawer the
 Nuxt one was, so the blue reads.
 
-**The labels stay uppercase, and that is where this stops short of Nuxt.**
-They are stored inconsistently — "HOME", "PRODUCT", "ABOUT US" in capitals
-against "Solar Solutions", "Our Partners", "Solar Load Calculator" in title
-case — so the `text-transform` is covering a content problem. Removing it
-for Nuxt's sentence case would print the inconsistency across the bar.
-Retyping them in Appearance > Menus is the fix, and a stylesheet should not
-be making it.
+**The labels are title case now, and the menu itself had to be fixed first.**
+They had been stored inconsistently — "HOME", "PRODUCT", "ABOUT US" in
+capitals against "Solar Solutions", "Our Partners" in title case — so the
+theme's `text-transform` was covering a content problem, and removing it
+alone would have printed that across the bar. 14 labels were retyped in
+Appearance > Menus on 11 Dec to the Nuxt wording verbatim (Home, Product,
+About Us, Partners, Support, Quote Request; Branch outlets, Blog, Become a
+Partner, Itel, Contact Us, FAQ, Request a quote, Load calculator), the
+duplicate top-level "Solar Load Calculator" was removed — the same link
+already sat under Quote Request, where Nuxt had it — and the transform then
+came off here.
+
+**That makes this the one rule in the folder whose effect depends on content
+outside it.** A label typed in capitals in Appearance > Menus will now show
+in capitals instead of being normalised by CSS.
 
 Left alone: the header's three rows (50px strip, 100px logo row, 108px menu
 band) against Nuxt's single 80px bar. That is the Elementor template's

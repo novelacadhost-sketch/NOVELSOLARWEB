@@ -1349,19 +1349,25 @@
  *   - The phone menu's current item in #002888 ON A BLACK PANEL, which is
  *     not off-palette so much as unreadable.
  *
- * The labels stay UPPERCASE deliberately, and that is the one place this
- * stops short of the Nuxt navbar. They are stored inconsistently — "HOME",
- * "PRODUCT" and "ABOUT US" in capitals against "Solar Solutions" and "Our
- * Partners" in title case — so the uppercase is covering a content problem.
- * Dropping it for Nuxt's sentence case would print that inconsistency
- * across the bar. Retyping the labels in Appearance > Menus is the fix, and
- * it is not a stylesheet's to make.
+ * The labels are title case now, as Nuxt's were. They could not be until
+ * the menu itself was retyped: they had been stored inconsistently —
+ * "HOME", "PRODUCT" and "ABOUT US" in capitals against "Solar Solutions"
+ * and "Our Partners" in title case — so the theme's `text-transform` was
+ * covering a content problem, and simply removing it would have printed
+ * that inconsistency across the bar. The menu was fixed first (11 Dec,
+ * Appearance > Menus, 14 labels retyped to the Nuxt wording verbatim), and
+ * the transform comes off here.
+ *
+ * Note this is the one rule in the folder whose effect depends on content
+ * outside it. A label typed in capitals in Appearance > Menus will now
+ * SHOW in capitals rather than being normalised by CSS.
  * -------------------------------------------------------------------------- */
 
 .novel-preview #masthead .main-navigation > div > ul > li > a {
 	color: #374151;
 	font-weight: 600;
-	letter-spacing: 0.02em;
+	text-transform: none;
+	letter-spacing: normal;
 	transition: color 0.2s ease;
 }
 
