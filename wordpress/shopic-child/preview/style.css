@@ -1290,11 +1290,8 @@
 }
 
 /* The main menu is rgb(8,0,0) - a hand-picked near-black with a red cast
-   that appears nowhere else. slate-900, as the product titles and headings
-   already use. */
-.novel-preview #masthead .main-navigation > div > ul > li > a {
-	color: #0f172a;
-}
+   that appears nowhere else. See the navigation bar section below, which
+   takes it the rest of the way to the Nuxt navbar's gray-700. */
 
 /* Footer column headings are 12px/700 in PURE black with 2px of tracking.
    The Nuxt footer used 14px/600 gray-800 with tracking-wider, and pure black
@@ -1332,6 +1329,123 @@
 
 .novel-preview #colophon .elementor-icon-list-item .elementor-icon-list-icon {
 	margin-top: 8.5px;
+}
+
+/* --------------------------------------------------------------------------
+ * The navigation bar
+ *
+ * Measured against the Nuxt navbar, recovered from `bae29ab^:
+ * app/layouts/default.vue`: top-level items 14px/600 in gray-700 turning
+ * #002888 on hover, and dropdowns that are WHITE with a gray-200 hairline,
+ * an 8px radius and shadow-xl, their items gray-700 turning blue on a
+ * gray-50 row.
+ *
+ * What is here instead, all of it measured on the live site:
+ *
+ *   - Top-level links in rgb(8, 0, 0) — a near-black with a red cast that
+ *     appears nowhere else on the site.
+ *   - EVERY dropdown link in rgb(252, 4, 4), bright red, on a
+ *     rgb(248, 246, 246) panel — a warm off-white carrying the same cast.
+ *   - The phone menu's current item in #002888 ON A BLACK PANEL, which is
+ *     not off-palette so much as unreadable.
+ *
+ * The labels stay UPPERCASE deliberately, and that is the one place this
+ * stops short of the Nuxt navbar. They are stored inconsistently — "HOME",
+ * "PRODUCT" and "ABOUT US" in capitals against "Solar Solutions" and "Our
+ * Partners" in title case — so the uppercase is covering a content problem.
+ * Dropping it for Nuxt's sentence case would print that inconsistency
+ * across the bar. Retyping the labels in Appearance > Menus is the fix, and
+ * it is not a stylesheet's to make.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview #masthead .main-navigation > div > ul > li > a {
+	color: #374151;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	transition: color 0.2s ease;
+}
+
+.novel-preview #masthead .main-navigation > div > ul > li > a:hover,
+.novel-preview #masthead .main-navigation > div > ul > li:hover > a,
+.novel-preview #masthead .main-navigation > div > ul > li.current-menu-item > a,
+.novel-preview #masthead .main-navigation > div > ul > li.current-menu-parent > a,
+.novel-preview #masthead .main-navigation > div > ul > li.current-menu-ancestor > a {
+	color: var(--primary, #002888);
+}
+
+/* --- dropdowns ----------------------------------------------------------- */
+
+.novel-preview #masthead .main-navigation .sub-menu {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 0.5rem;
+	box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+	padding: 0.5rem 0;
+	overflow: hidden;
+}
+
+.novel-preview #masthead .main-navigation .sub-menu a {
+	color: #374151;
+	font-size: 0.875rem;
+	font-weight: 400;
+	padding: 0.625rem 1.5rem;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.novel-preview #masthead .main-navigation .sub-menu li:hover > a,
+.novel-preview #masthead .main-navigation .sub-menu a:hover,
+.novel-preview #masthead .main-navigation .sub-menu li.current-menu-item > a {
+	background: #f9fafb;
+	color: var(--primary, #002888);
+}
+
+/* --- the phone menu ------------------------------------------------------ */
+
+/* Black panel, white links, and the current item in the site blue on top of
+   it — #002888 on #000 is a contrast ratio of 1.3:1, which is not a reading
+   colour. The Nuxt drawer was white with a gray-200 edge, so this follows
+   it: the panel is the fix, not a lighter blue. */
+.novel-preview .shopic-mobile-nav {
+	background: #fff;
+	border-right: 1px solid #e5e7eb;
+	box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1);
+}
+
+.novel-preview .shopic-mobile-nav .mobile-navigation a {
+	color: #374151;
+	font-weight: 600;
+}
+
+.novel-preview .shopic-mobile-nav .mobile-navigation .sub-menu a {
+	color: #64748b;
+	font-weight: 400;
+}
+
+.novel-preview .shopic-mobile-nav .mobile-navigation li {
+	border-bottom: 1px solid #f1f5f9;
+}
+
+.novel-preview .shopic-mobile-nav .mobile-navigation li:last-child {
+	border-bottom: 0;
+}
+
+.novel-preview .shopic-mobile-nav .mobile-navigation .current-menu-item > a,
+.novel-preview .shopic-mobile-nav .mobile-navigation .current-menu-parent > a,
+.novel-preview .shopic-mobile-nav .mobile-navigation .current-menu-ancestor > a {
+	color: var(--primary, #002888);
+}
+
+/* The + that opens a section. White on a white panel is an invisible
+   control, and it is the only way into half the menu. */
+.novel-preview .shopic-mobile-nav .dropdown-toggle {
+	color: #64748b;
+}
+
+/* The page behind everything is rgb(248, 246, 246) — the same warm off-white
+   as the old dropdown panel, and the last of the red cast. It shows in the
+   gutters beside the content. slate-50 is the same lightness without it. */
+.novel-preview {
+	background-color: #f8fafc;
 }
 
 /* --------------------------------------------------------------------------

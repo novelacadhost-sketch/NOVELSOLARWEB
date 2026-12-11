@@ -82,6 +82,38 @@ being served your own stale copy.
   falls through to the normal theme/plugin lookup, which is what keeps this
   incremental — override one template at a time.
 
+## The navigation bar
+
+Matched to the Nuxt navbar (`bae29ab^: app/layouts/default.vue`), which was
+14px/600 gray-700 going `#002888` on hover, with white dropdowns on a
+gray-200 hairline, 8px radius and shadow-xl.
+
+Three reds were leaking, all measured on the live site:
+
+| | was | now |
+|---|---|---|
+| top-level links | `rgb(8, 0, 0)` | `#374151` |
+| every dropdown link | `rgb(252, 4, 4)` | `#374151`, blue on hover |
+| dropdown panel | `rgb(248, 246, 246)` | `#fff` |
+| page background | `rgb(248, 246, 246)` | `#f8fafc` |
+
+The phone menu was worse than off-palette: a black panel with the current
+item in `#002888`, a contrast ratio of 1.3:1. It is now the white drawer the
+Nuxt one was, so the blue reads.
+
+**The labels stay uppercase, and that is where this stops short of Nuxt.**
+They are stored inconsistently — "HOME", "PRODUCT", "ABOUT US" in capitals
+against "Solar Solutions", "Our Partners", "Solar Load Calculator" in title
+case — so the `text-transform` is covering a content problem. Removing it
+for Nuxt's sentence case would print the inconsistency across the bar.
+Retyping them in Appearance > Menus is the fix, and a stylesheet should not
+be making it.
+
+Left alone: the header's three rows (50px strip, 100px logo row, 108px menu
+band) against Nuxt's single 80px bar. That is the Elementor template's
+structure, not a colour, and the light band is doing real work separating
+the rows — collapsing it would need the header rebuilt, not restyled.
+
 ## The blog
 
 `blog.php` is the one place in this folder that changes what the site *says*
