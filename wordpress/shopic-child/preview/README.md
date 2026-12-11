@@ -82,28 +82,16 @@ being served your own stale copy.
   falls through to the normal theme/plugin lookup, which is what keeps this
   incremental — override one template at a time.
 
-## Partner pages
+## Partner pages — shipped
 
-`partners.php`, `partner-page.php`, `partner-data.php` and `partner.css`
-rebuild the six brand intro pages — `/powerchina/`, `/hithium/`, `/itel/`,
-`/livoltek/`, `/yinergy/`, `/haisic/` — in the layout the Nuxt storefront used
-for its partner pages.
+The six brand intro pages were built here and went live on 2026-12-11. They
+now live in the theme proper: `inc/ns-partners.php`, `inc/ns-partner-page.php`,
+`inc/ns-partner-data.php`, `assets/ns-partner.css`, required from
+`functions.php`. See the theme README.
 
-These are a whole page template rather than a restyle, so they work by
-`template_include` instead of CSS: in preview the page's Elementor content is
-not rendered at all. For a customer nothing changes — same Elementor page,
-byte for byte.
-
-A brand is one entry in `partner-data.php`, keyed by page slug. Every section
-(`banner`, `hero`, `trusted`, `features`, `quote`, `lines`, `picks`,
-`reasons`, `stats`, `video`, `range`, `voices`, `reviews`, `cta`) is optional
-and is skipped when absent, so a short page is short rather than half empty.
-The product row comes from the brand `product_tag` the Bitrix sync writes, so
-new stock reaches it without an edit here.
-
-Going live for these is step 4 below rather than a rewrite: move the four
-files up into the theme, enqueue `partner.css` from `functions.php` on those
-pages, and keep resolving the brand by slug.
+They are worth knowing about as the pattern for anything that replaces a page
+rather than restyling one: `template_include` behind the same gate, judged
+against the real header, footer and product cards, then moved up.
 
 ## Going live
 

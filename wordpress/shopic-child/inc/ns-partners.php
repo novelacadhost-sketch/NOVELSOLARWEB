@@ -7,15 +7,13 @@
  * pages: a deep brand hero, alternating feature blocks, a live product row off
  * the brand tag, and one closing call to action.
  *
- * Preview only, for now. The page's own Elementor content is untouched and is
- * still what every customer sees; this template is swapped in by
- * `template_include` for a previewer, so the redesign can be judged against the
- * real header, footer, menus and product cards before anything goes live.
+ * Live since 2026-12-11. Each page's own Elementor content is left in the
+ * database untouched and is simply not rendered: `template_include` swaps this
+ * template in for the six slugs. Reverting is removing the require line in
+ * functions.php, which puts the Elementor pages straight back.
  *
- * Going live, when Davies says so, is two steps and no rewrite:
- *   1. move partner-page.php, partner-data.php, partner.css up into the theme
- *      (partner.css enqueued from functions.php on these pages only),
- *   2. assign the template to each page, or keep resolving it by slug.
+ * Resolved by slug rather than by a page template assigned in the admin, so
+ * saving a page in Elementor cannot quietly drop the redesign.
  *
  * @package shopic-child
  */
@@ -24,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/partner-data.php';
+require_once __DIR__ . '/ns-partner-data.php';
 
 /**
  * The brand this request is for, or '' if this is not a partner page.
@@ -82,7 +80,7 @@ function nspp_partner() {
  * @return bool
  */
 function nspp_partner_active() {
-	return function_exists( 'nsp_preview_active' ) && nsp_preview_active() && '' !== nspp_partner_slug();
+	return '' !== nspp_partner_slug();
 }
 
 /**
@@ -91,7 +89,7 @@ function nspp_partner_active() {
  * Priority 99 so it runs after Elementor, which takes over template_include
  * only for its own canvas/full-width page templates — these six pages use the
  * theme default, so it does not, but a later edit in Elementor could change
- * that and this should still win in the preview.
+ * that and this should still win.
  */
 add_filter( 'template_include', 'nspp_partner_template', 99 );
 function nspp_partner_template( $template ) {
@@ -99,7 +97,7 @@ function nspp_partner_template( $template ) {
 		return $template;
 	}
 
-	$candidate = __DIR__ . '/partner-page.php';
+	$candidate = __DIR__ . '/ns-partner-page.php';
 
 	return file_exists( $candidate ) ? $candidate : $template;
 }
@@ -107,8 +105,9 @@ function nspp_partner_template( $template ) {
 /**
  * The partner stylesheet, on partner pages only.
  *
- * Priority 1000, one past the preview sheet, so a partner rule beats a generic
- * preview rule without needing !important.
+ * Priority 1000 so it is registered after everything else the theme enqueues,
+ * including the storefront preview sheet, and a partner rule wins a tie on
+ * source order rather than on !important.
  */
 add_action( 'wp_enqueue_scripts', 'nspp_partner_enqueue', 1000 );
 function nspp_partner_enqueue() {
@@ -116,16 +115,17 @@ function nspp_partner_enqueue() {
 		return;
 	}
 
-	$file = __DIR__ . '/partner.css';
-	if ( ! file_exists( $file ) ) {
+	$rel = '/assets/ns-partner.css';
+	$abs = get_stylesheet_directory() . $rel;
+	if ( ! file_exists( $abs ) ) {
 		return;
 	}
 
 	wp_enqueue_style(
 		'novel-partner-page',
-		get_stylesheet_directory_uri() . '/preview/partner.css',
-		array( 'novel-storefront-preview' ),
-		(string) filemtime( $file )
+		get_stylesheet_directory_uri() . $rel,
+		array(),
+		(string) filemtime( $abs )
 	);
 }
 

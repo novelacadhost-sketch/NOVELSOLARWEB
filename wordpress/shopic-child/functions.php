@@ -267,6 +267,13 @@ function novelsolar_enqueue_promo_slider() {
 add_action( 'wp_enqueue_scripts', 'novelsolar_enqueue_promo_slider' );
 
 /**
+ * Partner intro pages — /powerchina/, /hithium/, /itel/, /livoltek/,
+ * /yinergy/, /haisic/ rendered from inc/ns-partner-data.php instead of their
+ * Elementor content. Remove this block to put the Elementor pages back.
+ */
+require_once __DIR__ . '/inc/ns-partners.php';
+
+/**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
  */

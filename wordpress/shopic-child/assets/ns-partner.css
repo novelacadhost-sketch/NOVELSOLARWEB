@@ -8,7 +8,7 @@
  * Brand colours arrive as custom properties set on .nspp by the template, so
  * this file holds no brand hex at all and a new partner is a data entry.
  *
- * Scoped to .nspp throughout. Loaded only on partner pages, only in preview.
+ * Scoped to .nspp throughout. Loaded only on partner pages.
  */
 
 /* The theme centres page content in .col-full (max-width 1320px, 30px of

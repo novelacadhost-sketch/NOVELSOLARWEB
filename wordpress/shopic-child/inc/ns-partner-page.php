@@ -2,7 +2,7 @@
 /**
  * Novel Solar — partner intro page template.
  *
- * Renders one brand from preview/partner-data.php. Every section is optional,
+ * Renders one brand from inc/ns-partner-data.php. Every section is optional,
  * which is what lets six pages of quite different length share one template:
  * a brand with no `quote` has no quote band, not an empty one.
  *
