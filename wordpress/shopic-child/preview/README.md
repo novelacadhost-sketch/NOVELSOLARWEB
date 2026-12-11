@@ -82,6 +82,41 @@ being served your own stale copy.
   falls through to the normal theme/plugin lookup, which is what keeps this
   incremental — override one template at a time.
 
+## The thank-you page
+
+The last screen of a purchase, and the one a customer screenshots. Nuxt's
+(`bae29ab^: app/pages/thank-you.vue`) was a single centred card — white,
+rounded-3xl, slate-100 hairline, shadow-xl, a green check in a circle. This
+brings WooCommerce's own markup into that shape: the overview `<ul>` becomes
+four fact cells, the details table loses the theme's borders, and nothing is
+added or removed from the page.
+
+**Seeing it at all is the hard part**, and worth writing down:
+
+- `/checkout/order-received/<id>/?key=…` asks a guest to verify the order's
+  email before showing anything, so a plain fetch returns only the thank-you
+  line and a verification form.
+- Rendering it through WP-CLI does not work either: the endpoint does not
+  resolve from `parse_request()` in that context and the render falls
+  through to the 404 template.
+- What does work: render `checkout/thankyou.php` for a real order with
+  `wc_get_template()`, and splice that fragment into a page shell fetched
+  over HTTP. Real markup, real chrome, real figures.
+
+Customer details (the addresses) do not appear in that fragment — the
+partial hides them unless the viewer owns the order — so those rules are
+written against the markup and will first be seen by a real buyer.
+
+Two faults found by measuring rather than looking, both of which rendered
+*something* and so would have passed a glance:
+
+- The theme sets its own width on the overview `li`, which a grid column
+  does not override: the cells came out 34px wide inside 134px columns and
+  every label wrapped to one letter a line.
+- The theme clears that list's float with `::before`/`::after`, and a grid
+  turns a pseudo-element into a grid ITEM — so the clearfix ate the first
+  cell and pushed the fourth fact onto a row of its own.
+
 ## The navigation bar
 
 Matched to the Nuxt navbar (`bae29ab^: app/layouts/default.vue`), which was

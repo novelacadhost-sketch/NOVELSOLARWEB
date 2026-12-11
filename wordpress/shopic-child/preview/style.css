@@ -1834,3 +1834,264 @@
 		transform: none;
 	}
 }
+
+/* --------------------------------------------------------------------------
+ * Thank you — the order-received page
+ *
+ * The last screen of a purchase, and the one a customer screenshots. The
+ * Nuxt page (recovered from bae29ab^: app/pages/thank-you.vue) was a single
+ * centred card: white, rounded-3xl, slate-100 hairline, shadow-xl, a green
+ * check in a circle, then the order number, the items and what happens next.
+ *
+ * WooCommerce's markup is different — an overview <ul> and a details table
+ * rather than Nuxt's hand-built list — so this brings that markup into the
+ * same shape rather than pretending it is the same page. No content is
+ * added or removed; "what happens next" is Nuxt's and stays there.
+ *
+ * What was here: the thank-you line as 24px green bold on a #f8f8f8 band
+ * with 55px of padding, the four overview facts in a bare row, and the
+ * items table in the theme's default borders — the only screen in the
+ * checkout flow that still looked like stock WooCommerce.
+ *
+ * Measured against a real completed order rendered through the theme, not
+ * against the template file.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview.woocommerce-order-received .woocommerce-order {
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 2rem;
+	background: #fff;
+	border: 1px solid #f1f5f9;
+	border-radius: 1.5rem;
+	box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+}
+
+/* --- the line itself ----------------------------------------------------- */
+
+.novel-preview.woocommerce-order-received .woocommerce-thankyou-order-received {
+	background: none;
+	border: 0;
+	padding: 0;
+	margin: 0 0 1.75rem;
+	text-align: center;
+	font-size: 1.75rem;
+	line-height: 1.25;
+	font-weight: 800;
+	color: #0f172a;
+}
+
+/* Nuxt put a green check in a circle above the heading. The glyph is a
+   pseudo-element rather than an <img> so there is nothing to load and
+   nothing to go missing. */
+.novel-preview.woocommerce-order-received .woocommerce-thankyou-order-received::before {
+	content: "✓";
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 4rem;
+	height: 4rem;
+	margin: 0 auto 1.25rem;
+	border-radius: 9999px;
+	background: #f0fdf4;
+	color: #22c55e;
+	font-size: 2rem;
+	font-weight: 700;
+}
+
+/* --- the four facts ------------------------------------------------------ */
+
+.novel-preview.woocommerce-order-received .woocommerce-order-overview {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	margin: 0 0 2rem;
+	padding: 0;
+	list-style: none;
+	border: 0;
+}
+
+@media (min-width: 640px) {
+	.novel-preview.woocommerce-order-received .woocommerce-order-overview {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+/* The theme clears this float with ::before/::after, and a grid turns a
+   pseudo-element into a grid ITEM — so the clearfix silently ate the first
+   cell and pushed the fourth fact onto a row of its own. Three facts then
+   one, with a gap where the grid thought something was. */
+.novel-preview.woocommerce-order-received .woocommerce-order-overview::before,
+.novel-preview.woocommerce-order-received .woocommerce-order-overview::after {
+	display: none;
+}
+
+/* The theme gives these a width of its own, which a grid column does not
+   override — the cells came out 34px wide inside 134px columns and every
+   label wrapped to one letter a line. width:auto is what lets the grid
+   size them. */
+.novel-preview.woocommerce-order-received .woocommerce-order-overview li {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	width: auto;
+	float: none;
+	margin: 0;
+	padding: 0.875rem 1rem;
+	background: #f8fafc;
+	border: 1px solid #f1f5f9;
+	border-radius: 0.75rem;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #94a3b8;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-order-overview li strong {
+	font-size: 0.9375rem;
+	font-weight: 700;
+	text-transform: none;
+	letter-spacing: normal;
+	color: #0f172a;
+	word-break: break-word;
+}
+
+/* --- the items ----------------------------------------------------------- */
+
+.novel-preview.woocommerce-order-received .woocommerce-order-details__title,
+.novel-preview.woocommerce-order-received .woocommerce-column__title {
+	font-size: 0.75rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: #94a3b8;
+	margin: 0 0 0.75rem;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details {
+	width: 100%;
+	border-collapse: collapse;
+	border: 0;
+	margin: 0;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details th,
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details td {
+	border: 0;
+	text-align: left;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details thead th {
+	padding: 0 0 0.625rem;
+	border-bottom: 1px solid #e2e8f0;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #94a3b8;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tbody td {
+	padding: 0.875rem 0;
+	border-bottom: 1px solid #f1f5f9;
+	font-size: 0.875rem;
+	color: #334155;
+	vertical-align: top;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details td.product-name {
+	font-weight: 600;
+	color: #0f172a;
+}
+
+/* The quantity is a <strong> beside the name, which makes "x 1" as loud as
+   the product. It is a detail, not a heading. */
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details .product-quantity {
+	font-weight: 400;
+	color: #64748b;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tfoot th {
+	padding: 0.5rem 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: #64748b;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tfoot td {
+	padding: 0.5rem 0;
+	font-size: 0.875rem;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details th:last-child,
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details td:last-child {
+	text-align: right;
+}
+
+/* No row here is singled out, and that is deliberate. The totals are
+   Subtotal / Shipping / Total / Payment method, in that order, with no
+   class on any of them — so "the total" can only be addressed as
+   :nth-last-child(2), which is right only while a payment method is
+   present. It is not, for a free order or an unpaid one, and the rule
+   would then bold the shipping line instead. The order total is already
+   the loudest thing on the page, in the TOTAL cell at the top. */
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tfoot tr:first-child th,
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tfoot tr:first-child td {
+	padding-top: 0.875rem;
+	border-top: 1px solid #e2e8f0;
+}
+
+/* --- addresses, when the buyer is signed in ------------------------------ */
+
+.novel-preview.woocommerce-order-received .woocommerce-customer-details {
+	margin-top: 2rem;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-customer-details address {
+	margin: 0;
+	padding: 1.25rem;
+	background: #f8fafc;
+	border: 1px solid #f1f5f9;
+	border-radius: 0.75rem;
+	font-style: normal;
+	font-size: 0.875rem;
+	line-height: 1.6;
+	color: #334155;
+}
+
+/* --- order again --------------------------------------------------------- */
+
+.novel-preview.woocommerce-order-received .order-again {
+	margin: 1.75rem 0 0;
+}
+
+.novel-preview.woocommerce-order-received .order-again a.button {
+	display: block;
+	width: 100%;
+	padding: 0.875rem 1.5rem;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.75rem;
+	background: #fff;
+	color: #334155;
+	text-align: center;
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+
+.novel-preview.woocommerce-order-received .order-again a.button:hover {
+	background: #f8fafc;
+	color: var(--primary, #002888);
+}
+
+@media (max-width: 640px) {
+	.novel-preview.woocommerce-order-received .woocommerce-order {
+		padding: 1.5rem 1.25rem;
+		border-radius: 1rem;
+	}
+
+	.novel-preview.woocommerce-order-received .woocommerce-thankyou-order-received {
+		font-size: 1.375rem;
+	}
+}
