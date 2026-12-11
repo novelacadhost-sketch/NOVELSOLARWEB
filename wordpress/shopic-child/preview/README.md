@@ -82,6 +82,60 @@ being served your own stale copy.
   falls through to the normal theme/plugin lookup, which is what keeps this
   incremental — override one template at a time.
 
+## The header
+
+279px of chrome before a single word of the page — a grey tagline strip, a
+logo row, a grey menu band and a 20px empty spacer — against Nuxt's one
+white 80px bar. It is now **81px**, sticky, with the menu inline beside the
+logo, and the page starts 199px higher.
+
+The header is an **Elementor template**, so it is site content shared by
+every visitor: editing it could not be put behind the preview cookie, and
+would be live for everyone the moment it was saved. The collapse is done in
+CSS instead, which the gate can hold. `display: contents` drops the boxes of
+the sections, containers, columns and widget wraps, which promotes the
+widgets themselves — logo, menu, search, wishlist, cart, account — into one
+flex row. **No markup moves**, so the cart drawer, the search and the mobile
+menu all keep working on the classes they were bound to.
+
+**There are two header templates, and they are not variations of each
+other.** 6289 is the header everywhere except the home page; **6319, the
+home one, bundles the hero banner into the header itself**. Flattening that
+put the Christmas banner inside the bar and made the header 765px tall, so
+the whole treatment is scoped to `.elementor-6289`. A home header of this
+shape is a rebuild of 6319, not a selector. If the header is ever rebuilt,
+that id changes with it.
+
+Three tiers, and the 1280 floor is measured rather than chosen — the menu's
+six items need 550px, and below about 1240 the bar cannot give them that
+without dropping the search or the wishlist:
+
+| width | header | what happens |
+| --- | --- | --- |
+| 1280+ | 81px | one row |
+| 1025–1279 | 184px | rows stay stacked, chrome goes |
+| below 1025 | 157px | untouched; it is already one row |
+
+Four faults found by measuring, each of which rendered *something*:
+
+- Elementor gives every widget `width: 100%`, right in a stacked row and
+  wrong in a flex line: the groups each claimed the full 1200px and flex
+  shrink squeezed the menu — the only shrinkable item — to zero.
+- Hiding the grey strip took the account link with it, because that link
+  lives in the strip. Above 1280 the strip is flattened into the bar
+  instead, so the link rides along.
+- `.cart-content` is not the cart's label but its wrapper, so hiding it hid
+  the cart. The price is hidden instead; the icon and count stay.
+- The spacer's `display: none` lost to the flattening rule, which is more
+  specific — it was promoted into the bar rather than hidden, and its inner
+  box took 409px out of the menu's share. It now carries an extra class to
+  tie the specificity, where the later rule wins.
+
+The right-hand labels are dropped on purpose: the bar is a width budget, and
+every label kept there is a menu item pushed onto a second row. The account
+shows an icon rather than the customer's name, which also stops the bar
+changing width from one visitor to the next.
+
 ## The thank-you page
 
 The last screen of a purchase, and the one a customer screenshots. Nuxt's

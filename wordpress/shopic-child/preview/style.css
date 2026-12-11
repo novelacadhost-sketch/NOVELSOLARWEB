@@ -2095,3 +2095,183 @@
 		font-size: 1.375rem;
 	}
 }
+
+/* --------------------------------------------------------------------------
+ * The header — three rows into one
+ *
+ * What was here: four stacked Elementor sections totalling 279px before a
+ * single word of the page. A 50px grey strip (a tagline and the account
+ * link), a 100px logo row (logo, search, wishlist, cart), a 108px grey band
+ * (breadcrumb and the menu), and a 20px empty spacer. Nuxt's was one white
+ * 80px bar, sticky, with the menu inline beside the logo.
+ *
+ * The header is an Elementor template, which is site content shared by every
+ * visitor — editing it could not be put behind the preview cookie, and would
+ * be live for everyone the moment it was saved. So this does it in CSS, which
+ * the gate can hold: `display: contents` drops the boxes of the sections,
+ * containers, columns and widget wraps, which promotes the widgets
+ * themselves — logo, menu, search, wishlist, cart, account — to children of
+ * one flex row. No markup moves, so every behaviour bound to the theme's own
+ * classes (cart drawer, search, mobile menu) is untouched.
+ *
+ * Measured: 279px -> 81px at 1280, and the page starts 199px higher.
+ *
+ * SCOPED TO TEMPLATE 6289 ON PURPOSE. This site has two header templates and
+ * they are not variations of each other: 6289 is the header everywhere except
+ * the home page, and 6319 — the home one — bundles the hero banner into the
+ * header itself, alongside social icons the other does not have. Flattening
+ * that one put the Christmas banner inside the bar and made the header 765px
+ * tall. A home header of the same shape is a rebuild of 6319, not a selector.
+ * If the header template is ever rebuilt, this id changes with it.
+ *
+ * The single row is scoped to 1280 and up, and that floor is measured, not
+ * chosen: the menu's six items need 550px, and below about 1240 the bar
+ * cannot give them that without dropping the search or the wishlist. From
+ * 1025 to 1279 the two useful rows stay stacked and only the chrome goes —
+ * still 279px down to about 184. The phone header is already one row and is
+ * left alone entirely.
+ * -------------------------------------------------------------------------- */
+
+/* --- both desktop tiers: lose the chrome --------------------------------- */
+
+@media (min-width: 1025px) {
+	.novel-preview #masthead .elementor-6289 {
+		background: #fff;
+	}
+
+	/* The empty 20px spacer section below the menu. */
+	.novel-preview #masthead .elementor-6289 > .e-con {
+		display: none;
+	}
+
+	/* The breadcrumb is page context, not chrome, and the vertical category
+	   menu says what the Product menu already says. */
+	.novel-preview #masthead .elementor-6289 .elementor-widget-text-editor,
+	.novel-preview #masthead .elementor-6289 .elementor-widget-shopic-breadcrumb,
+	.novel-preview #masthead .elementor-6289 .elementor-widget-shopic-vertical-menu {
+		display: none;
+	}
+}
+
+/* Between 1025 and 1279 the rows stay stacked, so the strip is a row of its
+   own holding one link and it goes. Above 1280 the strip is flattened into
+   the bar instead, and the account link rides along — hiding the section
+   there would have taken the customer's only way to their account with it. */
+@media (min-width: 1025px) and (max-width: 1279.98px) {
+	.novel-preview #masthead .elementor-6289 > .elementor-section:first-child {
+		display: none;
+	}
+}
+
+/* --- 1280 and up: one row ------------------------------------------------ */
+
+@media (min-width: 1280px) {
+	.novel-preview #masthead .elementor-6289 {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 0 1.25rem;
+		min-height: 80px;
+	}
+
+	.novel-preview #masthead:has(.elementor-6289) {
+		border-bottom: 1px solid #e5e7eb;
+		position: sticky;
+		top: 0;
+		z-index: 99;
+	}
+
+	.novel-preview.admin-bar #masthead:has(.elementor-6289) {
+		top: 32px;
+	}
+
+	/* Everything from section down to widget. Each of these carries a
+	   background, a padding or a width that belongs to the old stacked
+	   layout; display:contents removes the box and keeps the contents.
+	   Structural elements are addressed as "an Elementor element that is
+	   not a widget" rather than by a list of class names: this template
+	   nests boxes a named list kept missing, and one unflattened box
+	   claimed the full 1200px and squeezed the menu — the only shrinkable
+	   item — to nothing. */
+	.novel-preview #masthead .elementor-6289 .elementor-element:not([class*="elementor-widget"]),
+	.novel-preview #masthead .elementor-6289 .elementor-container,
+	.novel-preview #masthead .elementor-6289 .elementor-widget-wrap {
+		display: contents;
+	}
+
+	/* Restated after the rule above, which would otherwise promote these
+	   back into the bar — display:contents beats the earlier display:none
+	   on the same element. The spacer needs the extra .elementor-element
+	   to tie that rule's specificity; on a tie the later rule wins, and
+	   without it the spacer was flattened instead of hidden and its inner
+	   box took 409px out of the menu's share. */
+	.novel-preview #masthead .elementor-6289 > .elementor-element.e-con,
+	.novel-preview #masthead .elementor-6289 .elementor-widget-text-editor,
+	.novel-preview #masthead .elementor-6289 .elementor-widget-shopic-breadcrumb,
+	.novel-preview #masthead .elementor-6289 .elementor-widget-shopic-vertical-menu {
+		display: none;
+	}
+
+	/* Elementor gives every widget width:100%, which was right when each had
+	   a row to itself and is wrong in a flex line: the groups each claimed
+	   the full 1200px, and flex shrink then squeezed the menu to nothing. */
+	.novel-preview #masthead .elementor-6289 .elementor-widget {
+		width: auto;
+		margin: 0;
+	}
+
+	.novel-preview #masthead .elementor-6289 .elementor-widget-shopic-site-logo {
+		order: 1;
+		flex: 0 0 auto;
+	}
+
+	.novel-preview #masthead .elementor-6289 .elementor-widget-shopic-nav-menu {
+		order: 2;
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.novel-preview #masthead .elementor-6289 .elementor-widget-shopic-header-group {
+		order: 3;
+		flex: 0 0 auto;
+	}
+
+	/* The bar is a width budget: logo and the right-hand controls take what
+	   they need and the menu gets the remainder, so every label kept on the
+	   right is a menu item pushed onto a second row. The menu needs 550px;
+	   with these labels in place it was getting 343 and wrapping to three
+	   rows. Each icon here already says what its label said. */
+	.novel-preview #masthead .elementor-6289 .site-header-account .account-content,
+	.novel-preview #masthead .elementor-6289 .wishlist-content,
+	.novel-preview #masthead .elementor-6289 .wishlist-count-text,
+	.novel-preview #masthead .elementor-6289 .site-header-cart .woocommerce-Price-amount {
+		display: none;
+	}
+
+	/* The signed-in customer's own name sat in this slot, so the bar's
+	   layout changed width from one visitor to the next. An icon does not. */
+	.novel-preview #masthead .elementor-6289 .site-header-account {
+		width: auto;
+	}
+
+	/* 554px of search was most of a row of its own. In a bar it is one
+	   control among several. */
+	.novel-preview #masthead .elementor-6289 form.woocommerce-product-search,
+	.novel-preview #masthead .elementor-6289 .search-field {
+		width: 12.5rem;
+		max-width: 12.5rem;
+	}
+
+	.novel-preview #masthead .elementor-6289 .main-navigation > div > ul {
+		flex-wrap: nowrap;
+		justify-content: flex-start;
+	}
+
+	.novel-preview #masthead .elementor-6289 .main-navigation > div > ul > li > a {
+		padding-left: 0.625rem;
+		padding-right: 0.625rem;
+		white-space: nowrap;
+	}
+}
