@@ -180,6 +180,11 @@ require_once NSP_PREVIEW_DIR . '/stock.php';
 require_once NSP_PREVIEW_DIR . '/shop.php';
 
 /**
+ * Partner intro pages, rebuilt in the layout the Nuxt storefront used.
+ */
+require_once NSP_PREVIEW_DIR . '/partners.php';
+
+/**
  * body.novel-preview, so preview CSS can scope itself and nothing leaks if a
  * rule is ever copied into the live stylesheet by accident.
  */
