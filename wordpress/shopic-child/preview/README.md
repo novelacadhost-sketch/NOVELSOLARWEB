@@ -117,6 +117,14 @@ came off here.
 outside it.** A label typed in capitals in Appearance > Menus will now show
 in capitals instead of being normalised by CSS.
 
+The bar was trimmed the same day: **Solar Solutions moved under Product**,
+where it is the twelfth item beside the eleven shop categories, and its own
+eight sub-items were stripped from the menu. Only the menu entries went —
+every one of those category pages is still live and still reachable from
+the shop sidebar and from `/product-category/solar-solutions/`. Six
+top-level items now: Home, Product, About Us, Partners, Support, Quote
+Request.
+
 Left alone: the header's three rows (50px strip, 100px logo row, 108px menu
 band) against Nuxt's single 80px bar. That is the Elementor template's
 structure, not a colour, and the light band is doing real work separating
