@@ -82,6 +82,33 @@ being served your own stale copy.
   falls through to the normal theme/plugin lookup, which is what keeps this
   incremental — override one template at a time.
 
+## The blog
+
+`blog.php` is the one place in this folder that changes what the site *says*
+rather than how it looks, and it was measured before it was written.
+`/blog-page/` renders four posts with `the_content()` rather than an excerpt,
+so the index ships four complete articles: 35,922px tall, 4,740 words, 23
+images, 345 KB. The fourth headline is about forty screens down, and every
+article then exists in full at two URLs.
+
+The theme assembles a listing item from an action, not a template:
+
+```php
+add_action( 'shopic_loop_post', 'shopic_post_content', 30 );
+```
+
+so swapping that one callback is the whole change, and the single view is a
+different hook (`shopic_single_post`) that nothing here touches.
+
+Filtering `the_content` was tried first and is the wrong tool twice over: the
+excerpt WordPress generates for a post with no manual excerpt is itself made
+by running `the_content`, so the filter re-enters itself, and it then has to
+win a priority argument with Yoast and Elementor, which both filter
+`the_content` on this site. The first version lost that argument silently —
+registered, conditions all true, and the content still unchanged.
+
+With the swap in place the index is 3,312px: four cards, two to a row.
+
 ## Partner pages — shipped
 
 The six brand intro pages were built here and went live on 2026-12-11. They

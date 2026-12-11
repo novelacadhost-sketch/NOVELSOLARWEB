@@ -1333,3 +1333,384 @@
 .novel-preview #colophon .elementor-icon-list-item .elementor-icon-list-icon {
 	margin-top: 8.5px;
 }
+
+/* --------------------------------------------------------------------------
+ * Blog — the index, the home page teaser row, and a post
+ *
+ * Measured before writing, as with the earlier slices, and the index turned
+ * out to carry a defect rather than a style problem: /blog-page/ renders four
+ * posts with the_content(), so it ships four COMPLETE articles — 35,922px
+ * tall, 4,740 words, 23 images, 345 KB of HTML, and every one of those
+ * articles then exists in full at two URLs. A reader scrolls roughly forty
+ * screens to reach the fourth headline. blog.php serves the excerpt instead;
+ * what is here is the card the excerpt needs.
+ *
+ * The card is the one already used by the product grid and the partner pages
+ * — white, 16px radius, a 1px #f3f4f6 hairline, lift on hover — because the
+ * Nuxt storefront used a single card everywhere (recovered from bae29ab^:
+ * app/pages/blog/index.vue, which is rounded-2xl / shadow-sm / border-gray-50
+ * with a 16:9 image and a pinned Read More).
+ *
+ * The home page row and the index share these rules deliberately. They are
+ * different markup — Elementor's posts widget against the theme's loop — but
+ * a reader meeting the same post in both places should meet the same card.
+ * -------------------------------------------------------------------------- */
+
+/* --- the listing grid ---------------------------------------------------- */
+
+.novel-preview.blog main.site-main {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+	.novel-preview.blog main.site-main {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Cards are deliberately left to stretch (the grid default) rather than sized
+   to their own content: with align-items:start a one-line excerpt gave a card
+   46px shorter than the one beside it, and margin-top:auto on the Read link
+   then has no spare height to push into, so the two links in a row sat 46px
+   apart. Stretching is what makes the pinning work. */
+
+/* The pagination is a child of the same <main>, so without this it becomes a
+   grid item and sits in the next free cell beside the last post. */
+.novel-preview.blog main.site-main > .navigation {
+	grid-column: 1 / -1;
+}
+
+.novel-preview.blog main.site-main > article {
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	overflow: hidden;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+	margin: 0;
+	padding: 0;
+	transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.novel-preview.blog main.site-main > article:hover {
+	box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.18);
+	transform: translateY(-2px);
+}
+
+/* --- the picture --------------------------------------------------------- */
+
+.novel-preview.blog .post-thumbnail {
+	margin: 0;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background: #f1f5f9;
+}
+
+.novel-preview.blog .post-thumbnail img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	border-radius: 0;
+	transition: transform 0.5s ease;
+}
+
+.novel-preview.blog main.site-main > article:hover .post-thumbnail img {
+	transform: scale(1.05);
+}
+
+/* --- the words ----------------------------------------------------------- */
+
+.novel-preview.blog .entry-header,
+.novel-preview.blog .entry-content {
+	padding: 0 1.25rem;
+}
+
+.novel-preview.blog .entry-header {
+	padding-top: 1.25rem;
+}
+
+.novel-preview.blog .entry-content {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	padding-bottom: 1.25rem;
+}
+
+.novel-preview.blog .entry-meta {
+	font-size: 0.6875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--primary, #002888);
+	margin-bottom: 0.5rem;
+}
+
+.novel-preview.blog .entry-meta .post-author {
+	color: #94a3b8;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+.novel-preview.blog .entry-title {
+	font-size: 1.125rem;
+	line-height: 1.35;
+	font-weight: 700;
+	margin: 0 0 0.75rem;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.novel-preview.blog .entry-title a {
+	color: #0f172a;
+}
+
+.novel-preview.blog main.site-main > article:hover .entry-title a {
+	color: var(--primary, #002888);
+}
+
+.novel-preview .nsp-post-excerpt {
+	color: #64748b;
+	font-size: 0.875rem;
+	line-height: 1.65;
+	margin: 0 0 1rem;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+/* margin-top:auto is what keeps the link on the card's bottom edge whatever
+   the excerpt's length — the ragged alignment the home row has today, where
+   three cards put Read More at three different heights. */
+.novel-preview .nsp-post-more {
+	margin-top: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	font-size: 0.75rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--primary, #002888);
+}
+
+.novel-preview .nsp-post-more span {
+	transition: transform 0.2s ease;
+}
+
+.novel-preview .nsp-post-more:hover span {
+	transform: translateX(3px);
+}
+
+/* --- the home page teaser row (Elementor posts widget) ------------------- */
+
+.novel-preview .elementor-posts .elementor-post {
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	overflow: hidden;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+	transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.novel-preview .elementor-posts .elementor-post:hover {
+	box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.18);
+	transform: translateY(-2px);
+}
+
+.novel-preview .elementor-posts .elementor-post__thumbnail__link {
+	margin: 0;
+}
+
+.novel-preview .elementor-posts .elementor-post__text {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	padding: 1.25rem;
+	margin: 0;
+}
+
+.novel-preview .elementor-posts .elementor-post__title {
+	font-size: 1.125rem;
+	line-height: 1.35;
+	font-weight: 700;
+	margin: 0 0 0.5rem;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.novel-preview .elementor-posts .elementor-post__title a {
+	color: #0f172a;
+}
+
+.novel-preview .elementor-posts .elementor-post:hover .elementor-post__title a {
+	color: var(--primary, #002888);
+}
+
+.novel-preview .elementor-posts .elementor-post__meta-data {
+	order: -1;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--primary, #002888);
+	margin: 0 0 0.5rem;
+	border: 0;
+	padding: 0;
+}
+
+.novel-preview .elementor-posts .elementor-post__excerpt p {
+	color: #64748b;
+	font-size: 0.875rem;
+	line-height: 1.65;
+	margin: 0;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.novel-preview .elementor-posts .elementor-post__read-more {
+	margin-top: auto;
+	padding-top: 1rem;
+	font-size: 0.75rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--primary, #002888);
+}
+
+/* --- pagination ---------------------------------------------------------- */
+
+.novel-preview .navigation.pagination ul.page-numbers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	justify-content: center;
+	list-style: none;
+	margin: 0.5rem 0 0;
+	padding: 0;
+}
+
+.novel-preview .navigation.pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	height: 40px;
+	padding: 0 0.625rem;
+	border: 1px solid #e2e8f0;
+	border-radius: 0.5rem;
+	font-size: 0.875rem;
+	font-weight: 700;
+	color: #334155;
+	background: #fff;
+}
+
+.novel-preview .navigation.pagination a.page-numbers:hover {
+	border-color: var(--primary, #002888);
+	color: var(--primary, #002888);
+}
+
+.novel-preview .navigation.pagination .page-numbers.current {
+	background: var(--primary, #002888);
+	border-color: var(--primary, #002888);
+	color: #fff;
+}
+
+/* --- a post -------------------------------------------------------------- */
+
+/* Body copy was 16px slate-500 — the same muted grey this sheet uses for
+   secondary text — at a 1.69 line-height. A thousand words of it is tiring to
+   read. slate-700 at 1.75 is the Nuxt prose setting. */
+.novel-preview.single-post .entry-content {
+	color: #334155;
+	font-size: 1.0625rem;
+	line-height: 1.75;
+}
+
+.novel-preview.single-post .entry-content p {
+	margin: 0 0 1.25em;
+	color: inherit;
+}
+
+/* H2 renders at 32px — the same size as the post title, so an article has no
+   hierarchy and every section heading shouts as loudly as the headline. */
+.novel-preview.single-post .entry-content h2 {
+	font-size: 1.5rem;
+	font-weight: 800;
+	line-height: 1.3;
+	color: #0f172a;
+	margin: 2.5rem 0 0.75rem;
+}
+
+.novel-preview.single-post .entry-content h3 {
+	font-size: 1.1875rem;
+	font-weight: 700;
+	line-height: 1.35;
+	color: #0f172a;
+	margin: 2rem 0 0.625rem;
+}
+
+.novel-preview.single-post .entry-content h4 {
+	font-size: 1.0625rem;
+	font-weight: 700;
+	color: #0f172a;
+	margin: 1.5rem 0 0.5rem;
+}
+
+.novel-preview.single-post .entry-content img {
+	border-radius: 0.75rem;
+}
+
+.novel-preview.single-post .entry-content ul,
+.novel-preview.single-post .entry-content ol {
+	margin: 0 0 1.25em 1.25em;
+}
+
+.novel-preview.single-post .entry-content li {
+	margin-bottom: 0.375em;
+}
+
+.novel-preview.single-post .entry-content blockquote {
+	border-left: 3px solid var(--primary, #002888);
+	background: #f8fafc;
+	border-radius: 0 0.5rem 0.5rem 0;
+	padding: 1rem 1.25rem;
+	margin: 1.5rem 0;
+	color: #334155;
+}
+
+.novel-preview.single-post .entry-content a {
+	color: var(--primary, #002888);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.novel-preview.blog main.site-main > article,
+	.novel-preview.blog .post-thumbnail img,
+	.novel-preview .elementor-posts .elementor-post,
+	.novel-preview .nsp-post-more span {
+		transition: none;
+	}
+
+	.novel-preview.blog main.site-main > article:hover,
+	.novel-preview .elementor-posts .elementor-post:hover {
+		transform: none;
+	}
+
+	.novel-preview.blog main.site-main > article:hover .post-thumbnail img {
+		transform: none;
+	}
+}

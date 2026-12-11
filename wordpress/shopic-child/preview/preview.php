@@ -180,6 +180,11 @@ require_once NSP_PREVIEW_DIR . '/stock.php';
 require_once NSP_PREVIEW_DIR . '/shop.php';
 
 /**
+ * Blog index: excerpts, not four complete articles.
+ */
+require_once NSP_PREVIEW_DIR . '/blog.php';
+
+/**
  * body.novel-preview, so preview CSS can scope itself and nothing leaks if a
  * rule is ever copied into the live stylesheet by accident.
  */
