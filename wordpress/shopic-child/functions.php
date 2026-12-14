@@ -2,21 +2,6 @@
 /**
  * Theme functions and definitions.
  */
-// Add "Buy from Jumia" button under payment options
-add_action( 'woocommerce_review_order_after_payment', 'add_buy_from_jumia_button' );
-
-function add_buy_from_jumia_button() {
-    ?>
-    <div style="margin-top: 20px; text-align: center;">
-        <a href="https://www.jumia.com.ng/novelsolar-solution-center" 
-           class="button alt" 
-           style="background-color: #f68b1e; border-color: #f68b1e; color: #fff; padding: 12px 25px; border-radius: 5px; text-decoration: none;"
-           target="_blank" rel="noopener">
-            Click here to order from Our Jumia
-        </a>
-    </div>
-    <?php
-}
 
 /**
  * SEO: Semantic heading hierarchy (H1/p) & fallback image alt attributes.

@@ -6,7 +6,7 @@
  * opted-in staff only. Every other visitor gets the live site, unchanged.
  *
  * Deliberately NOT a second child theme. shopic-child's functions.php carries
- * real work (the Jumia button, the Yoast/H1 fixes, image-alt fallbacks, LCP
+ * real work (the Yoast/H1 fixes, image-alt fallbacks, LCP
  * tweaks) and its theme mods hold the customizer logo and shopic's options; a
  * separate theme would start without any of it. Gating inside the one child
  * theme keeps all of that and makes going live a file move.
