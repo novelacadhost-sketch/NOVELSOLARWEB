@@ -74,9 +74,11 @@ being served your own stale copy.
 
 - **CSS** goes in `style.css`, every rule scoped to `.novel-preview`.
 - **PHP** goes in its own file beside `preview.php`, required from it, and
-  every filter must no-op unless `nsp_preview_active()`. `stock.php` is the
-  pattern: it rewords the availability line and nothing else changes for a
-  customer until this folder goes live.
+  every filter must no-op unless `nsp_preview_active()` — `shop.php` is the
+  pattern. A slice that proves out moves the other way: the stock wording
+  started here as `stock.php` and went live on 2026-12-14 as
+  `inc/ns-stock-wording.php`, losing its guards and its `nsp_` prefix, with
+  the matching CSS copied into the theme's own `style.css`.
 - **WooCommerce templates** go in `woocommerce/`, mirroring the plugin's own
   paths (e.g. `woocommerce/content-product.php`). A template that is not here
   falls through to the normal theme/plugin lookup, which is what keeps this

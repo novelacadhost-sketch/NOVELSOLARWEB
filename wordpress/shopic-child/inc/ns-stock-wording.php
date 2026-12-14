@@ -1,13 +1,10 @@
 <?php
 /**
- * Novel Solar — storefront preview: stock wording.
+ * Novel Solar — stock wording.
  *
  * Three states only — In stock, Low stock, Out of stock — never a number.
  * WooCommerce's default for a stock-managed product is "3 in stock", which
  * publishes the exact inventory of every line to anyone who opens the page.
- *
- * Every filter here no-ops unless the preview is on for this request, so a
- * customer still gets the live wording until this folder goes live.
  *
  * @package shopic-child
  */
@@ -27,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param WC_Product $product Product.
  * @return string in|low|out
  */
-function nsp_stock_state( $product ) {
+function novelsolar_stock_state( $product ) {
 	if ( ! $product instanceof WC_Product || ! $product->is_in_stock() ) {
 		return 'out';
 	}
@@ -52,13 +49,9 @@ function nsp_stock_state( $product ) {
  * Returns the class as well as the text: the stylesheet colours the badge
  * from it, so the wording and the colour cannot drift apart.
  */
-add_filter( 'woocommerce_get_availability', 'nsp_stock_availability', 10, 2 );
-function nsp_stock_availability( $availability, $product ) {
-	if ( ! nsp_preview_active() ) {
-		return $availability;
-	}
-
-	switch ( nsp_stock_state( $product ) ) {
+add_filter( 'woocommerce_get_availability', 'novelsolar_stock_availability', 10, 2 );
+function novelsolar_stock_availability( $availability, $product ) {
+	switch ( novelsolar_stock_state( $product ) ) {
 		case 'out':
 			$availability['availability'] = __( 'Out of stock', 'shopic-child' );
 			$availability['class']        = 'out-of-stock';
@@ -80,17 +73,40 @@ function nsp_stock_availability( $availability, $product ) {
  *
  * The card badge is drawn in CSS from the classes WooCommerce already puts on
  * the <li> (instock / outofstock). Those two cannot express "low", because
- * the quantity is not in the markup, so the class is added here.
+ * the quantity is not in the markup, so the class is added here and style.css
+ * draws the third badge from it.
  */
-add_filter( 'woocommerce_post_class', 'nsp_stock_post_class', 10, 2 );
-function nsp_stock_post_class( $classes, $product ) {
-	if ( ! nsp_preview_active() ) {
-		return $classes;
-	}
-
-	if ( 'low' === nsp_stock_state( $product ) ) {
+add_filter( 'woocommerce_post_class', 'novelsolar_stock_post_class', 10, 2 );
+function novelsolar_stock_post_class( $classes, $product ) {
+	if ( 'low' === novelsolar_stock_state( $product ) ) {
 		$classes[] = 'novel-low-stock';
 	}
 
 	return $classes;
+}
+
+/**
+ * The chip above the product title.
+ *
+ * The theme prints "In Stock" or "Out of Stock" from is_in_stock() alone, so a
+ * product with one left said "In Stock" in green while the availability line
+ * below it said "Low stock" — two badges on one screen disagreeing. The parent
+ * guards this function with function_exists() and a child theme loads first,
+ * so defining it here replaces it.
+ */
+if ( ! function_exists( 'shopic_stock_label' ) ) {
+	function shopic_stock_label() {
+		global $product;
+
+		switch ( novelsolar_stock_state( $product ) ) {
+			case 'out':
+				printf( '<span class="inventory_status out-stock">%s</span>', esc_html__( 'Out of Stock', 'shopic' ) );
+				break;
+			case 'low':
+				printf( '<span class="inventory_status low-stock">%s</span>', esc_html__( 'Low Stock', 'shopic-child' ) );
+				break;
+			default:
+				printf( '<span class="inventory_status">%s</span>', esc_html__( 'In Stock', 'shopic' ) );
+		}
+	}
 }

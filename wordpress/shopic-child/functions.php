@@ -259,6 +259,11 @@ add_action( 'wp_enqueue_scripts', 'novelsolar_enqueue_promo_slider' );
 require_once __DIR__ . '/inc/ns-partners.php';
 
 /**
+ * Stock wording — In stock / Low stock / Out of stock, never a number.
+ */
+require_once __DIR__ . '/inc/ns-stock-wording.php';
+
+/**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
  */

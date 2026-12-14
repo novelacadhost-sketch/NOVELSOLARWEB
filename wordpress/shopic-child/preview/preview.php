@@ -170,11 +170,6 @@ function nsp_preview_locate_template( $template, $template_name, $template_path 
 }
 
 /**
- * Stock wording: In stock / Low stock / Out of stock, never a number.
- */
-require_once NSP_PREVIEW_DIR . '/stock.php';
-
-/**
  * Shop archive: products a page, sidebar composition, one category a card.
  */
 require_once NSP_PREVIEW_DIR . '/shop.php';

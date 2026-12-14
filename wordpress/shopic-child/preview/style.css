@@ -169,7 +169,7 @@
 }
 
 /* Low stock cannot be read from the markup WooCommerce writes — the quantity
-   is not in it — so preview/stock.php adds this class. */
+   is not in it — so inc/ns-stock-wording.php adds this class. */
 .novel-preview ul.products li.product.novel-low-stock .product-transition::before {
 	content: "LOW STOCK";
 	background: #fffbeb;
@@ -454,7 +454,7 @@
 /* Two badges said the same thing: the theme's chip above the title, and
    WooCommerce's availability line above the buy button. The chip goes, and
    the availability line is the single badge — it is the one whose wording
-   preview/stock.php controls, so what it says and the colour it says it in
+   inc/ns-stock-wording.php controls, so what it says and the colour it says it in
    cannot drift apart.
 
    The theme sets this element's colour and padding with !important, so the
