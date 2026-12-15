@@ -264,6 +264,11 @@ require_once __DIR__ . '/inc/ns-partners.php';
 require_once __DIR__ . '/inc/ns-stock-wording.php';
 
 /**
+ * Redirects for old URLs (moved here from Yoast SEO Premium, 2026-12-15).
+ */
+require_once __DIR__ . '/inc/ns-redirects.php';
+
+/**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
  */
