@@ -301,7 +301,7 @@ export async function createOrderDeal(order: OrderDealInput): Promise<OrderDealR
     OPPORTUNITY: order.total,
     CURRENCY_ID: 'NGN',
     COMMENTS: summary,
-    SOURCE_ID: 'WEB',
+    SOURCE_ID: BITRIX_SOURCE.WEBSITE_SALE,
     TYPE_ID: 'SALE',
     [BITRIX_DEAL.WEB_ORDER_FLAG]: BITRIX_DEAL.WEB_ORDER_FLAG_YES,
   }
