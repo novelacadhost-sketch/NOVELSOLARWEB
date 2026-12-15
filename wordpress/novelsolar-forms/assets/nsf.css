@@ -1,0 +1,36 @@
+/* NovelSolar Forms. Uses the theme's --primary when it has one. */
+.nsf-form { --nsf-primary: var(--primary, #002888); --nsf-hover: var(--primary_hover, #1e3a8a); --nsf-border: #cbd5e1; --nsf-text: #0f172a; --nsf-muted: #64748b; --nsf-error: #b91c1c; max-width: 720px; color: var(--nsf-text); }
+.nsf-form *, .nsf-form *::before, .nsf-form *::after { box-sizing: border-box; }
+.nsf-field { margin: 0 0 20px; }
+.nsf-label { display: block; margin: 0 0 6px; padding: 0; font-weight: 600; font-size: 15px; line-height: 1.4; color: var(--nsf-text); }
+.nsf-req { color: var(--nsf-error); }
+.nsf-heading { margin: 32px 0 16px; padding: 0 0 8px; font-size: 18px; border-bottom: 1px solid #e2e8f0; color: var(--nsf-primary); }
+.nsf-note { margin: 0 0 20px; color: var(--nsf-muted); line-height: 1.6; }
+.nsf-help { margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: var(--nsf-muted); }
+.nsf-group { margin: 0; padding: 0; border: 0; min-width: 0; }
+.nsf-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.nsf-sub { margin: 0 0 12px; }
+.nsf-sub label { display: block; margin: 4px 0 0; font-size: 12px; color: var(--nsf-muted); }
+.nsf-form input[type=text], .nsf-form input[type=email], .nsf-form input[type=tel], .nsf-form textarea { width: 100%; padding: 11px 12px; font: inherit; font-size: 16px; line-height: 1.4; color: var(--nsf-text); background: #fff; border: 1px solid var(--nsf-border); border-radius: 8px; box-shadow: none; }
+.nsf-form textarea { min-height: 120px; resize: vertical; }
+.nsf-form input[type=file] { display: block; width: 100%; padding: 10px; font-size: 14px; background: #f8fafc; border: 1px dashed var(--nsf-border); border-radius: 8px; }
+.nsf-form input:focus, .nsf-form textarea:focus { outline: 0; border-color: var(--nsf-primary); box-shadow: 0 0 0 3px rgba(0, 40, 136, .18); }
+.nsf-choice { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 10px 12px; border: 1px solid var(--nsf-border); border-radius: 8px; font-weight: 400; cursor: pointer; }
+.nsf-choice input { margin: 0; width: 18px; height: 18px; accent-color: var(--nsf-primary); }
+.nsf-choice:hover { border-color: var(--nsf-primary); }
+.nsf-invalid input, .nsf-invalid textarea, .nsf-invalid .nsf-choice { border-color: var(--nsf-error); }
+.nsf-error { margin: 6px 0 0; font-size: 13px; color: var(--nsf-error); }
+.nsf-error[hidden] { display: none; }
+.nsf-actions { margin: 8px 0 0; }
+.nsf-submit { display: inline-block; min-width: 160px; padding: 13px 28px; font: inherit; font-size: 16px; font-weight: 600; color: #fff; background: var(--nsf-primary); border: 0; border-radius: 8px; cursor: pointer; transition: background .15s; }
+.nsf-submit:hover, .nsf-submit:focus-visible { background: var(--nsf-hover); }
+.nsf-submit:disabled { opacity: .6; cursor: progress; }
+.nsf-status { margin: 14px 0 0; font-size: 15px; min-height: 1.4em; }
+.nsf-status-error { color: var(--nsf-error); }
+.nsf-status-info { color: var(--nsf-muted); }
+.nsf-noscript { color: var(--nsf-error); }
+.nsf-done { max-width: 720px; padding: 18px 20px; font-size: 16px; line-height: 1.6; color: #14532d; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; }
+.nsf-done:focus { outline: 0; }
+/* The trap field: off-screen rather than display:none, which simple scripts skip. */
+.nsf-hp { position: absolute !important; left: -10000px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+@media (prefers-reduced-motion: reduce) { .nsf-submit { transition: none; } }
