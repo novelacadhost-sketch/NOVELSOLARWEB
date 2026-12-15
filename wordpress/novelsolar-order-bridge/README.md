@@ -69,3 +69,31 @@ Bitrix-shaped.
 - Line items carry the Bitrix product id from `_nsbs_bitrix_id`, stamped by the
   sync plugin. Products that predate it have none; those lines reach the deal by
   name only.
+
+## Telling a collecting customer their order is ready
+
+Staff move the order to **Ready for pickup** — from the status dropdown, or
+with the **Mark ready for pickup** bulk action on the order list — and the
+customer is emailed that they can collect, with the branch name and address.
+
+The status itself comes from Yoast Local SEO, which already registers it. Its
+email does not work and is removed from WooCommerce > Emails, for two reasons:
+
+- it fires only on `transporting -> ready-for-pickup`, so the move staff
+  actually make (Processing -> Ready for pickup) sends nothing, silently;
+- its `get_content_html()` looks the template up without its own template base,
+  so WooCommerce cannot find it and the body renders empty.
+
+Ours fires whenever an order *enters* the status, whatever it was in before.
+
+A delivery order marked ready for pickup is a mistake rather than an
+instruction to send someone to a branch, so nothing is sent and the order gets
+a note saying why — a silent no-send reads as a broken email.
+
+The **Processing** email also gains a line for collections only: that we will
+email when the order is ready, and not to travel before then. The branch does
+not otherwise appear in any customer email, because WooCommerce builds emails
+from a different template than the order page the branch is hooked onto.
+
+`ready-for-pickup` is added to WooCommerce's paid statuses, so an order waiting
+to be collected still counts in reports exactly as it did at Processing.

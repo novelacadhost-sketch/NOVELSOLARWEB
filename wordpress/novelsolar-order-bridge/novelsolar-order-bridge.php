@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Novel Solar Order Bridge
- * Description: Sends paid and confirmed WooCommerce orders to Novel Solar, which files them in Bitrix as deals. Also asks pickup customers which branch they are collecting from.
- * Version:     1.0.0
+ * Description: Sends paid and confirmed WooCommerce orders to Novel Solar, which files them in Bitrix as deals. Also asks pickup customers which branch they are collecting from, and tells them when the order is ready to collect.
+ * Version:     1.1.0
  * Author:      Novel Solar
  * License:     GPL-2.0-or-later
  * Requires PHP: 7.4
@@ -19,6 +19,9 @@
  *      and message a branch manager.
  *   2. Hand the finished order to the Novel Solar API, which owns everything
  *      about how an order becomes a deal.
+ *   3. Tell a collecting customer when their order is ready, which nothing
+ *      did - see class-nsob-pickup.php for why the one Yoast Local SEO ships
+ *      never fires.
  *
  * @package NovelSolar\OrderBridge
  */
@@ -27,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NSOB_VERSION', '1.0.0' );
+define( 'NSOB_VERSION', '1.1.0' );
 define( 'NSOB_PATH', plugin_dir_path( __FILE__ ) );
 define( 'NSOB_FILE', __FILE__ );
 
@@ -35,6 +38,7 @@ require_once NSOB_PATH . 'includes/class-nsob-settings.php';
 require_once NSOB_PATH . 'includes/class-nsob-branches.php';
 require_once NSOB_PATH . 'includes/class-nsob-payload.php';
 require_once NSOB_PATH . 'includes/class-nsob-sender.php';
+require_once NSOB_PATH . 'includes/class-nsob-pickup.php';
 
 /**
  * WooCommerce may not be active, and must not be assumed. Everything here
@@ -59,6 +63,7 @@ add_action(
 		NSOB_Settings::init();
 		NSOB_Branches::init();
 		NSOB_Sender::init();
+		NSOB_Pickup::init();
 	}
 );
 
