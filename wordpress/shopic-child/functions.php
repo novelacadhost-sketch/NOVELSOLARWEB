@@ -269,6 +269,11 @@ require_once __DIR__ . '/inc/ns-stock-wording.php';
 require_once __DIR__ . '/inc/ns-redirects.php';
 
 /**
+ * /llms.txt for AI assistants (replaces Yoast's auto-generated one).
+ */
+require_once __DIR__ . '/inc/ns-llms.php';
+
+/**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
  */
