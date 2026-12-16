@@ -4090,3 +4090,86 @@
 		transform: none;
 	}
 }
+
+/* --------------------------------------------------------------------------
+ * Home hero: dots instead of arrows
+ *
+ * The Nuxt storefront's hero used a row of dots, the current one stretched into
+ * a pill, rather than arrows. ns-slider.js builds the dots (hidden for everyone
+ * by ns-slider.css); here they are shown and the arrows are hidden. The Nuxt
+ * dots were white over a dark image; this card is white, so they are navy.
+ * Arrow keys and swiping still move the slider.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview .elementor-6319 .ns-slider-btn {
+	display: none !important;
+}
+
+.novel-preview .elementor-6319 .ns-dots {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 1rem;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	pointer-events: none;
+}
+
+.novel-preview .elementor-6319 .ns-dots .ns-dot {
+	position: relative;
+	display: block;
+	width: 0.625rem !important;
+	min-width: 0 !important;
+	height: 0.625rem !important;
+	min-height: 0 !important;
+	margin: 0;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 9999px !important;
+	background: rgb(0 40 136 / 0.25) !important;
+	box-shadow: none !important;
+	line-height: 0;
+	font-size: 0;
+	cursor: pointer;
+	pointer-events: auto;
+	transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* The dot is 10px; the tap target is not. */
+.novel-preview .elementor-6319 .ns-dots .ns-dot::after {
+	content: "";
+	position: absolute;
+	inset: -0.5rem -0.25rem;
+}
+
+.novel-preview .elementor-6319 .ns-dots .ns-dot:hover {
+	background: rgb(0 40 136 / 0.5) !important;
+}
+
+.novel-preview .elementor-6319 .ns-dots .ns-dot.is-active {
+	width: 2.5rem !important;
+	background: #002888 !important;
+}
+
+.novel-preview .elementor-6319 .ns-dots .ns-dot:focus-visible {
+	outline: 2px solid #002888;
+	outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+	.novel-preview .elementor-6319 .ns-dots {
+		left: 2rem;
+		right: auto;
+		bottom: 1.5rem;
+		justify-content: flex-start;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.novel-preview .elementor-6319 .ns-dots .ns-dot {
+		transition: none;
+	}
+}

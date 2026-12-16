@@ -123,6 +123,7 @@
 			}
 			busy = true;
 			index += delta;
+			updateDots();
 			track.style.transition = stepMs ? ( 'transform ' + stepMs + 'ms ease-in-out' ) : 'none';
 			place();
 			// transitionend is the normal path; this is the backstop for when it
@@ -175,6 +176,49 @@
 			go( delta );
 			start();
 		}
+
+		// Dots: one per real slide, the current one stretched. They sit in the DOM
+		// for every visitor but are only shown where the stylesheet asks for them
+		// (ns-slider.css hides them by default), so adding them changes nothing
+		// until a design opts in.
+		var dots = [];
+		var dotBar = document.createElement( 'div' );
+		dotBar.className = 'ns-dots';
+		dotBar.setAttribute( 'role', 'group' );
+		dotBar.setAttribute( 'aria-label', 'Choose a slide' );
+		function makeDot( n ) {
+			var b = document.createElement( 'button' );
+			b.className = 'ns-dot';
+			b.setAttribute( 'type', 'button' );
+			b.setAttribute( 'aria-label', 'Go to slide ' + ( n + 1 ) );
+			b.addEventListener( 'click', function () {
+				// A deliberate click should not be lost because a slide happens to
+				// be mid-move: finish that move first, then go where asked.
+				settle();
+				step( ( n + 1 ) - index );
+			} );
+			dotBar.appendChild( b );
+			dots.push( b );
+		}
+		for ( var n = 0; n < total; n++ ) {
+			makeDot( n );
+		}
+		container.appendChild( dotBar );
+
+		// Index runs 0 or total+1 while a clone is on show, so wrap it.
+		function updateDots() {
+			var current = ( ( ( index - 1 ) % total ) + total ) % total;
+			for ( var i = 0; i < dots.length; i++ ) {
+				if ( i === current ) {
+					dots[ i ].classList.add( 'is-active' );
+					dots[ i ].setAttribute( 'aria-current', 'true' );
+				} else {
+					dots[ i ].classList.remove( 'is-active' );
+					dots[ i ].removeAttribute( 'aria-current' );
+				}
+			}
+		}
+		updateDots();
 
 		if ( prevBtn ) {
 			prevBtn.setAttribute( 'type', 'button' );

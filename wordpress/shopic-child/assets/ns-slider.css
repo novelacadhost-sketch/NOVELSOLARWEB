@@ -247,4 +247,7 @@
 
     }
 
-
+/* Slide dots: built by ns-slider.js, shown only where a design asks for them. */
+.ns-dots {
+    display: none;
+}
