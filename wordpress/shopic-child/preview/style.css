@@ -3221,3 +3221,182 @@
 		transform: none;
 	}
 }
+
+/* --------------------------------------------------------------------------
+ * Footer layout (Elementor template 6326)
+ *
+ * The earlier footer rules above fix headings and link states. This is the
+ * layout: the footer sat in a ~990px column against the 1200px grid of every
+ * section above it, five equal 20% columns with the about text and contact
+ * lines squeezed into the last one behind a vertical rule, and a bright red
+ * brand name in the copyright line. Now a 1200px grid with the about and
+ * contact column first and wider, the four link columns after it, and a quiet
+ * bottom row.
+ *
+ * Ids (851ccfb, d330ba3 and the columns) are those of the current template;
+ * if it is rebuilt they change and this stops matching, harmlessly. They are
+ * prefixed with #colophon so they outrank Elementor's generated rules.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview #colophon .elementor-6326 .elementor-element-851ccfb {
+	padding: 3.5rem 1.25rem 2rem;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-851ccfb > .elementor-container {
+	display: grid;
+	grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr));
+	gap: 2rem;
+	max-width: 1200px;
+	align-items: start;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-851ccfb .elementor-column {
+	width: auto;
+	min-width: 0;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-851ccfb .elementor-column > .elementor-element-populated {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* About and contact first, then the four link lists in their own order. */
+.novel-preview #colophon .elementor-6326 .elementor-element-d8434c7 {
+	order: -1;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-3b0aa84 {
+	margin-bottom: 1.25rem;
+	font-size: 0.875rem;
+	line-height: 1.65;
+	color: #64748b;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-3b0aa84 p {
+	margin: 0;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-3b0aa84 b {
+	color: #334155;
+	font-weight: 600;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-a8fa6de {
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: #475569;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-a8fa6de p {
+	margin: 0 0 0.5rem;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-a8fa6de p span[style*="2f353d"] {
+	color: #0f172a !important;
+	font-weight: 600;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-a8fa6de a {
+	color: #002888 !important;
+	font-weight: 600;
+}
+
+/* Column headings: the sentence-case words ("services", "support") were
+   lower-case in the content; the template uppercases them, so they match. */
+.novel-preview #colophon .elementor-6326 .elementor-element-851ccfb .elementor-heading-title {
+	margin: 0 0 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	color: #0f172a;
+}
+
+/* Bottom row. */
+.novel-preview #colophon .elementor-6326 .elementor-element-d330ba3 {
+	padding: 0 1.25rem;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-d330ba3 > .elementor-container {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	max-width: 1200px;
+	padding: 1.25rem 0 1.5rem;
+	border-top: 1px solid #f1f5f9;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-d330ba3 .elementor-column {
+	width: auto;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-d330ba3 .elementor-column > .elementor-element-populated {
+	padding: 0;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-88ced5b {
+	font-size: 0.8125rem;
+	color: #64748b;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-88ced5b p {
+	margin: 0;
+}
+
+/* The brand name was bright red (#ff0000), the one red on the site. */
+.novel-preview #colophon .elementor-6326 .elementor-element-88ced5b a,
+.novel-preview #colophon .elementor-6326 .elementor-element-88ced5b span {
+	color: #002888 !important;
+	font-weight: 700;
+}
+
+.novel-preview #colophon .elementor-6326 .elementor-element-11d1d18 img {
+	display: block;
+	height: auto;
+	max-height: 1.75rem;
+	width: auto;
+}
+
+@media (max-width: 1024.98px) {
+	.novel-preview #colophon .elementor-6326 .elementor-element-851ccfb > .elementor-container {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.novel-preview #colophon .elementor-6326 .elementor-element-d8434c7 {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 599.98px) {
+	.novel-preview #colophon .elementor-6326 .elementor-element-851ccfb {
+		padding: 2.5rem 1rem 1.5rem;
+	}
+
+	.novel-preview #colophon .elementor-6326 .elementor-element-d330ba3 {
+		padding: 0 1rem;
+	}
+
+	.novel-preview #colophon .elementor-6326 .elementor-element-d330ba3 > .elementor-container {
+		justify-content: flex-start;
+	}
+}
+
+/* The theme centres the footer's text and link lists on phones; everything
+   else on the page is left-aligned, so the footer follows. */
+@media (max-width: 767.98px) {
+	.novel-preview #colophon .elementor-6326 .elementor-widget-text-editor,
+	.novel-preview #colophon .elementor-6326 .elementor-widget-text-editor p,
+	.novel-preview #colophon .elementor-6326 .elementor-widget-heading .elementor-heading-title,
+	.novel-preview #colophon .elementor-6326 .elementor-element-d330ba3 .elementor-widget-container {
+		text-align: left;
+	}
+
+	.novel-preview #colophon .elementor-6326 .elementor-icon-list-items,
+	.novel-preview #colophon .elementor-6326 .elementor-icon-list-item,
+	.novel-preview #colophon .elementor-6326 .elementor-icon-list-item a {
+		justify-content: flex-start;
+		text-align: left;
+	}
+}
