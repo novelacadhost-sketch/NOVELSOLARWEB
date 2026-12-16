@@ -143,6 +143,9 @@ function novelsolar_redirect_rules() {
 		'2025/02/25/how-a-barber-went-from-losing-customers-to-doubling-his-profits-without-fuel-or-nepa-worries' => 'how-many-times-has-nepa-taken-light-in-the-last-7-days',
 		'2025/02/25/how-many-times-has-nepa-taken-light-in-the-last-7-days' => 'how-many-times-has-nepa-taken-light-in-the-last-7-days',
 		'2025/07/01/abeg-who-dey-use-%e2%82%a692k-every-30-days-to-power-sleep-i-get-gist-%f0%9f%98%ad' => 'abeg-who-dey-use-92k-every-30-days-to-power-sleep-i-get-gist',
+		// Added 2026-12-16 from Search Console 404s: old Novel inverter URLs.
+		'product/novel-solar-5kva-hybrid-inverter' => 'product/5kva-48v-novel-indian-series-inverter',
+		'product/7-2kw-48v-novel-hybrid-inverter' => 'product/8kw-48v-2c-novelsolar-hybrid-inverter-2027-model',
 	);
 
 	// Answered with 410 Gone: these URLs are deliberately dead, not moved.
