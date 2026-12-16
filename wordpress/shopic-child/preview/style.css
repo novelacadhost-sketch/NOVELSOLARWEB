@@ -2963,3 +2963,261 @@
 		transition: none;
 	}
 }
+
+/* --------------------------------------------------------------------------
+ * Home page: blog posts and customer reviews (page 887)
+ *
+ * Blog: heading container ad444b0 and posts container 5d47585 (an Elementor
+ * Posts widget, classic skin, 3 up). Reviews: section 9d081fa, heading 3c9125d
+ * and a Trustindex Google widget in a shortcode. Same family as the sections
+ * above: 1200px grid, left-aligned heading with the navy first word, 16px
+ * cards with a hairline border and the same hover lift.
+ * -------------------------------------------------------------------------- */
+
+/* --- blog ------------------------------------------------------------------ */
+
+.novel-preview .elementor-887 .elementor-element-ad444b0,
+.novel-preview .elementor-887 .elementor-element-5d47585 {
+	--padding-left: 1.25rem;
+	--padding-right: 1.25rem;
+}
+
+.novel-preview .elementor-887 .elementor-element-ad444b0 > .e-con-inner,
+.novel-preview .elementor-887 .elementor-element-5d47585 > .e-con-inner {
+	max-width: 1200px;
+	width: 100%;
+	margin: 0 auto;
+}
+
+.novel-preview .elementor-887 .elementor-element-87e436b {
+	text-align: left;
+	color: #64748b;
+	font-size: 1rem;
+	line-height: 1.6;
+}
+
+.novel-preview .elementor-887 .elementor-element-87e436b h2 {
+	margin: 0 0 0.5rem;
+	text-align: left !important;
+	font-size: 1.75rem;
+	line-height: 1.2;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+
+.novel-preview .elementor-887 .elementor-element-87e436b h2 span {
+	color: #0f172a !important;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b {
+	--grid-row-gap: 1.25rem;
+	--grid-column-gap: 1.25rem;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-posts-container {
+	align-items: stretch;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 16px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b.elementor-posts--thumbnail-top .elementor-post__thumbnail__link {
+	margin-bottom: 0;
+	display: block;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__thumbnail {
+	overflow: hidden;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__thumbnail img {
+	transition: transform 0.5s ease;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post:hover .elementor-post__thumbnail img {
+	transform: translate(-50%, -50%) scale(1.05);
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	padding: 1.25rem;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__title {
+	margin: 0 0 0.5rem;
+	font-size: 1.0625rem;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__title a {
+	color: #0f172a;
+	transition: color 0.2s ease;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post:hover .elementor-post__title a {
+	color: #002888;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__meta-data {
+	order: -1;
+	margin: 0 0 0.5rem;
+	font-size: 0.75rem;
+	letter-spacing: 0.02em;
+	color: #94a3b8;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__meta-data span + span:before {
+	content: "\00B7";
+	margin: 0 0.4rem;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__excerpt {
+	margin: 0 0 1rem;
+	font-size: 0.875rem;
+	line-height: 1.55;
+	color: #64748b;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__excerpt p {
+	margin: 0;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__read-more {
+	margin-top: auto;
+	font-size: 0.875rem;
+	font-weight: 700;
+	color: #002888;
+}
+
+/* The card is the link: the title's link stretches over it. The thumbnail and
+   read-more links carry tabindex -1, so the title is the keyboard stop. */
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post {
+	position: relative;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__title a::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-pagination .page-numbers {
+	min-width: 2.25rem;
+	padding: 0.4rem 0.7rem;
+	border-radius: 10px;
+	font-weight: 600;
+	color: #475569;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-pagination .page-numbers.current {
+	background: #002888;
+	color: #fff;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem;
+	margin-top: 1.75rem;
+}
+
+.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-pagination .page-numbers {
+	width: auto;
+	height: auto;
+	margin: 0;
+	white-space: nowrap;
+	line-height: 1.4;
+	text-align: center;
+}
+
+/* --- reviews --------------------------------------------------------------- */
+
+.novel-preview .elementor-887 .elementor-element.elementor-element-9d081fa {
+	margin-top: 3rem;
+	margin-bottom: 3.5rem;
+	padding: 0 1.25rem;
+}
+
+.novel-preview .elementor-887 .elementor-element-9d081fa > .elementor-container {
+	max-width: 1200px;
+}
+
+.novel-preview .elementor-887 .elementor-element-9d081fa .elementor-column > .elementor-widget-wrap {
+	padding: 1.75rem 2rem;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 16px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.novel-preview .elementor-887 .elementor-element-3c9125d {
+	text-align: left;
+	font-size: 1.75rem;
+	line-height: 1.2;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	color: #0f172a;
+}
+
+.novel-preview .elementor-887 .elementor-element-3c9125d p {
+	margin: 0 0 1.25rem;
+	text-align: left;
+}
+
+.novel-preview .elementor-887 .elementor-element-3c9125d strong {
+	color: #002888;
+	font-weight: 800;
+}
+
+@media (max-width: 599.98px) {
+	.novel-preview .elementor-887 .elementor-element-ad444b0,
+	.novel-preview .elementor-887 .elementor-element-5d47585 {
+		--padding-left: 1rem;
+		--padding-right: 1rem;
+	}
+
+	.novel-preview .elementor-887 .elementor-element-87e436b h2,
+	.novel-preview .elementor-887 .elementor-element-3c9125d {
+		font-size: 1.5rem;
+	}
+
+	.novel-preview .elementor-887 .elementor-element.elementor-element-9d081fa {
+		padding: 0 1rem;
+		margin-bottom: 2.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post,
+	.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post__thumbnail img {
+		transition: none;
+	}
+
+	.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post:hover,
+	.novel-preview .elementor-887 .elementor-element-3ea2b6b .elementor-post:hover .elementor-post__thumbnail img {
+		transform: none;
+	}
+}
