@@ -3400,3 +3400,208 @@
 		text-align: left;
 	}
 }
+
+/* --------------------------------------------------------------------------
+ * Cart, checkout and header: second pass
+ *
+ * Looked at with a real cart on a 1866px-wide window:
+ *
+ *   - The header menu wrapped "Quote Request" onto a second row. The bar was
+ *     sized when the menu had six items needing 550px; it now has seven
+ *     (Solar Audit was added) and needs about 760, against the 630 it was
+ *     being given. The bar goes to the theme's own 1320px container and the
+ *     links and search give back a little.
+ *   - Cart and checkout ran 1290px wide, the footer and every redesigned
+ *     section 1200px.
+ *   - The cart's item table was a bare table beside a carded totals panel, and
+ *     the checkout's order table was a grey box inside a white card.
+ *   - The "Shipping to ..." address in the totals was bold grey and its change
+ *     link black, the one place those two disagree with the rest of the panel.
+ *   - Neither page said what it was.
+ * -------------------------------------------------------------------------- */
+
+/* --- header: keep one row with seven menu items --------------------------- */
+
+@media (min-width: 1280px) {
+	.novel-preview #masthead .elementor-6289 {
+		max-width: 1320px;
+		gap: 0.75rem;
+	}
+
+	.novel-preview #masthead .elementor-6289 .main-navigation > div > ul > li > a {
+		padding-left: 0.5rem;
+		padding-right: 0.5rem;
+	}
+
+	.novel-preview #masthead .elementor-6289 form.woocommerce-product-search,
+	.novel-preview #masthead .elementor-6289 .search-field {
+		width: 11rem;
+		max-width: 11rem;
+	}
+}
+
+/* --- shared width and page titles ----------------------------------------- */
+
+.novel-preview.woocommerce-cart .col-full,
+.novel-preview.woocommerce-checkout .col-full {
+	max-width: 1230px;
+}
+
+.novel-preview.woocommerce-cart .col-full::before,
+.novel-preview.woocommerce-checkout:not(.woocommerce-order-received) .col-full::before {
+	display: block;
+	margin: 2rem 0 1.25rem;
+	font-size: 1.75rem;
+	font-weight: 800;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-cart .col-full::before {
+	content: "Shopping cart";
+}
+
+.novel-preview.woocommerce-checkout:not(.woocommerce-order-received) .col-full::before {
+	content: "Checkout";
+}
+
+/* --- cart: items in a card ------------------------------------------------ */
+
+.novel-preview.woocommerce-cart .woocommerce-cart-form {
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	padding: 0.5rem 1.5rem 1.25rem;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview.woocommerce-cart table.shop_table.cart,
+.novel-preview.woocommerce-cart table.shop_table.cart td,
+.novel-preview.woocommerce-cart table.shop_table.cart th {
+	border-left: 0;
+	border-right: 0;
+	background: transparent;
+}
+
+.novel-preview.woocommerce-cart table.shop_table.cart {
+	border: 0;
+}
+
+.novel-preview.woocommerce-cart table.shop_table.cart thead th {
+	font-size: 0.75rem;
+	letter-spacing: 0.06em;
+	color: #64748b;
+	border-top: 0;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.novel-preview.woocommerce-cart table.shop_table.cart td {
+	border-top: 1px solid #f1f5f9;
+}
+
+.novel-preview.woocommerce-cart table.shop_table.cart td.actions {
+	padding-top: 1.25rem;
+	padding-bottom: 0;
+}
+
+/* --- cart totals: the address and the change link ------------------------- */
+
+.novel-preview .cart_totals .woocommerce-shipping-destination {
+	margin: 0.5rem 0 0;
+	font-size: 0.8125rem;
+	font-weight: 400;
+	line-height: 1.5;
+	color: #475569;
+}
+
+.novel-preview .cart_totals .woocommerce-shipping-destination strong {
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.novel-preview .cart_totals a.shipping-calculator-button {
+	display: inline-block;
+	margin-top: 0.25rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: #002888;
+}
+
+/* --- checkout: no box inside a box ---------------------------------------- */
+
+.novel-preview.woocommerce-checkout #order_review table.shop_table {
+	background: transparent;
+	border: 0;
+}
+
+.novel-preview.woocommerce-checkout #order_review table.shop_table th,
+.novel-preview.woocommerce-checkout #order_review table.shop_table td {
+	background: transparent;
+	border-left: 0;
+	border-right: 0;
+}
+
+.novel-preview.woocommerce-checkout #order_review table.shop_table thead th {
+	font-size: 0.75rem;
+	letter-spacing: 0.06em;
+	color: #64748b;
+}
+
+.novel-preview.woocommerce-checkout #order_review_heading,
+.novel-preview.woocommerce-checkout .woocommerce-billing-fields h3 {
+	font-size: 1.125rem;
+	font-weight: 800;
+	color: #0f172a;
+}
+
+@media (max-width: 767.98px) {
+	.novel-preview.woocommerce-cart .woocommerce-cart-form {
+		padding: 0.25rem 1rem 1rem;
+	}
+
+	.novel-preview.woocommerce-cart .col-full::before,
+	.novel-preview.woocommerce-checkout:not(.woocommerce-order-received) .col-full::before {
+		margin-top: 1.25rem;
+		font-size: 1.5rem;
+	}
+}
+
+/* The grey was the table's wrapper (#f8f6f6), not the table, which is why the
+   rules above changed nothing. */
+.novel-preview.woocommerce-checkout .checkout-review-order-table-wrapper {
+	padding: 0;
+	background: transparent;
+}
+
+/* What a customer has typed or what is prefilled read as faint as the
+   placeholder text, so a filled form looked empty. */
+.novel-preview .woocommerce form .form-row input.input-text,
+.novel-preview .woocommerce form .form-row textarea,
+.novel-preview .woocommerce form .form-row select,
+.novel-preview .select2-container .select2-selection--single .select2-selection__rendered {
+	color: #0f172a;
+}
+
+.novel-preview .woocommerce form .form-row input.input-text::placeholder,
+.novel-preview .woocommerce form .form-row textarea::placeholder {
+	color: #94a3b8;
+}
+
+/* "Ship to a different address?" put its checkbox at the far right of the
+   heading, a long way from the words it answers. */
+.novel-preview.woocommerce-checkout #ship-to-different-address {
+	font-size: 1.125rem;
+	font-weight: 800;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-checkout #ship-to-different-address label {
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 0.625rem;
+	margin: 0;
+	cursor: pointer;
+}
