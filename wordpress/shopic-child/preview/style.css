@@ -3605,3 +3605,57 @@
 	margin: 0;
 	cursor: pointer;
 }
+
+/* --------------------------------------------------------------------------
+ * Order received: product link and the unpaid-order buttons
+ *
+ * The product name is a link, and td.product-name's colour does not reach it,
+ * so it read as faint grey beside the dark totals. And an order that has not
+ * been paid (a customer returning to a pending order) shows Pay and Cancel
+ * stacked and ragged under an "Actions:" label; they sit in one right-aligned
+ * row now, Pay first and loud, Cancel quiet.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details td.product-name a {
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details td.product-name a:hover {
+	color: #002888;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tfoot td:has(a.pay),
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tfoot td:has(a.cancel) {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.5rem;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details a.pay,
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details a.cancel {
+	margin: 0;
+	border-radius: 0.75rem;
+	font-weight: 700;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details a.cancel {
+	background: #fff;
+	color: #334155;
+	border: 1px solid #e2e8f0;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details a.cancel:hover {
+	background: #f8fafc;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tfoot td:has(a.pay),
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details tfoot td:has(a.cancel) {
+	flex-wrap: nowrap;
+}
+
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details a.pay,
+.novel-preview.woocommerce-order-received .woocommerce-table--order-details a.cancel {
+	white-space: nowrap;
+}
