@@ -3728,3 +3728,152 @@
 .novel-preview.woocommerce-account:not(.logged-in) .lost_password a:hover {
 	text-decoration: underline;
 }
+
+/* --------------------------------------------------------------------------
+ * Empty cart
+ *
+ * The theme prints a one-line notice and a button, left-aligned on a bare
+ * page, so an empty cart read as an error. Now one centred white card (the
+ * same 16px card as everywhere else): a cart icon in a soft navy disc, the
+ * message, and Return to shop as the one loud button. The notice's own
+ * background and icon are dropped so it is not a box inside a box. The icon is
+ * a CSS mask on ::before, so it needs no image and follows the text colour.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview.woocommerce-cart .woocommerce:has(.cart-empty) {
+	max-width: 440px;
+	margin: 1rem auto 3rem;
+	padding: 2.5rem 1.75rem;
+	box-sizing: border-box;
+	text-align: center;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview.woocommerce-cart .wc-empty-cart-message {
+	margin: 0;
+}
+
+.novel-preview.woocommerce-cart .cart-empty.woocommerce-info {
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	font-size: 1.125rem;
+	font-weight: 700;
+	line-height: 1.4;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-cart .cart-empty.woocommerce-info::after {
+	content: none;
+}
+
+.novel-preview.woocommerce-cart .cart-empty.woocommerce-info::before {
+	content: "";
+	position: static;
+	display: block;
+	width: 72px;
+	height: 72px;
+	margin: 0 auto 1.25rem;
+	border-radius: 9999px;
+	background: rgb(0 40 136 / 0.08) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23002888%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%279%27 cy=%2720%27 r=%271.3%27/%3E%3Ccircle cx=%2718%27 cy=%2720%27 r=%271.3%27/%3E%3Cpath d=%27M2 3h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.5a1.6 1.6 0 0 0 1.6-1.2L21 7H6%27/%3E%3C/svg%3E") center / 34px no-repeat;
+	-webkit-mask: none;
+	mask: none;
+}
+
+.novel-preview.woocommerce-cart .return-to-shop {
+	margin: 1.5rem 0 0;
+}
+
+.novel-preview.woocommerce-cart .return-to-shop a.button {
+	display: inline-block;
+	padding: 0.875rem 2rem;
+	border-radius: 0.75rem;
+	font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+ * Checkout: the two toggle panels (returning customer, coupon)
+ *
+ * The bars that open them were already styled; what opens is not. Both used
+ * to unfold as bare fields: the login form floated 470px wide with its left
+ * edge nowhere near the bar above it, and the coupon's input took the whole
+ * row so Apply coupon dropped underneath on its own. Each is now a white card
+ * under its bar, left-aligned with it, and the coupon is one row: the code box
+ * stretches and the button sits beside it. Cards are fixed to the checkout
+ * page, not the shared form rules, so the my-account sign-in card (also a
+ * .woocommerce-form-login) is untouched.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview.woocommerce-checkout form.woocommerce-form-login,
+.novel-preview.woocommerce-checkout form.checkout_coupon {
+	box-sizing: border-box;
+	margin: 0.75rem 0 1.5rem;
+	padding: 1.25rem 1.5rem;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview.woocommerce-checkout form.woocommerce-form-login {
+	max-width: 520px;
+}
+
+.novel-preview.woocommerce-checkout form.woocommerce-form-login .woocommerce-form-login__submit {
+	display: block;
+	width: 100%;
+	border-radius: 0.75rem;
+	font-weight: 800;
+}
+
+.novel-preview.woocommerce-checkout form.woocommerce-form-login .lost_password {
+	margin: 0.75rem 0 0;
+	font-size: 0.8125rem;
+}
+
+.novel-preview.woocommerce-checkout form.woocommerce-form-login .lost_password a {
+	font-weight: 600;
+	color: #002888;
+	text-decoration: none;
+}
+
+.novel-preview.woocommerce-checkout form.checkout_coupon {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	max-width: 520px;
+}
+
+.novel-preview.woocommerce-checkout form.checkout_coupon .form-row {
+	margin: 0;
+	padding: 0;
+	width: auto;
+	float: none;
+}
+
+.novel-preview.woocommerce-checkout form.checkout_coupon .form-row-first {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.novel-preview.woocommerce-checkout form.checkout_coupon .form-row-last {
+	flex: 0 0 auto;
+}
+
+.novel-preview.woocommerce-checkout form.checkout_coupon .clear {
+	display: none;
+}
+
+.novel-preview.woocommerce-checkout form.checkout_coupon button.button {
+	min-height: 48px;
+	margin: 0;
+	padding: 0 1.5rem;
+	border-radius: 0.75rem;
+	font-weight: 800;
+	white-space: nowrap;
+}
