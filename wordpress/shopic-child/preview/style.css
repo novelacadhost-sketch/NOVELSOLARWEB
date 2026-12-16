@@ -2325,15 +2325,9 @@
 	}
 }
 
-@media (min-width: 1025px) and (max-width: 1279.98px) {
-	.novel-preview #masthead .elementor-6319 > .elementor-element-662e2b7 {
-		display: none;
-	}
-}
+/* --- 1025 and up: one row, hero underneath ------------------------------ */
 
-/* --- 1280 and up: one row, hero underneath ------------------------------- */
-
-@media (min-width: 1280px) {
+@media (min-width: 1025px) {
 	.novel-preview #masthead .elementor-6319 {
 		display: flex;
 		flex-wrap: wrap;
@@ -2412,6 +2406,36 @@
 		padding-left: 0.625rem;
 		padding-right: 0.625rem;
 		white-space: nowrap;
+	}
+}
+
+/* Small laptops and unfolded foldables: the same row, a tighter budget. The
+   theme's own layout here let the menu run under the logo. */
+@media (min-width: 1025px) and (max-width: 1279.98px) {
+	.novel-preview #masthead .elementor-6319 {
+		gap: 0 0.5rem;
+		padding: 0 1rem;
+	}
+
+	.novel-preview #masthead .elementor-6319 .elementor-widget-shopic-site-logo {
+		padding-right: 0.75rem;
+	}
+
+	.novel-preview #masthead .elementor-6319 .elementor-widget-shopic-site-logo img {
+		max-width: 6.5rem;
+		height: auto;
+	}
+
+	.novel-preview #masthead .elementor-6319 .main-navigation > div > ul > li > a {
+		padding-left: 0.375rem;
+		padding-right: 0.375rem;
+		font-size: 0.8125rem;
+	}
+
+	.novel-preview #masthead .elementor-6319 form.woocommerce-product-search,
+	.novel-preview #masthead .elementor-6319 .search-field {
+		width: 8.5rem;
+		max-width: 8.5rem;
 	}
 }
 
