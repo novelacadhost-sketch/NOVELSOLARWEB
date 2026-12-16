@@ -98,6 +98,25 @@ all. The rotation works either way.
 - **It does not read or record conversations.** It only decides which number a
   link opens.
 
+## Click statistics
+
+**Settings → WhatsApp Clicks** shows how many chats each number was given:
+
+- **Ranges:** 24 hours (hour by hour), 7 days, 1 month, 3 months, or any dates
+  picked by hand (up to a year, ending today at the latest). Days are counted in
+  the site's own timezone.
+- **Chart and table:** a stacked bar per hour or day, coloured per number, with
+  each number's clicks and share. Hover a bar for the exact figures.
+- **Where clicks came from:** the ten pages that sent the most clicks. Only the
+  page path is kept, never a query string.
+- **CSV download** of the current range.
+
+Each click is stored as one row in `wp_nswa_clicks` (agent, time, page). Rows
+older than 400 days are deleted daily. The detailed history starts the day this
+version is installed; clicks counted before that exist only in the all-time
+totals on the settings page and cannot be placed in a date range. "Clear click
+counts" empties both.
+
 ## Notes
 
 - Switching the plugin off leaves the site exactly as it was. Nothing is removed

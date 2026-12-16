@@ -147,7 +147,7 @@
 		if (!cfg.track || !cfg.endpoint || !a) {
 			return;
 		}
-		var body = JSON.stringify({ id: a.id });
+		var body = JSON.stringify({ id: a.id, page: window.location.pathname });
 		try {
 			if (navigator.sendBeacon) {
 				navigator.sendBeacon(cfg.endpoint, new Blob([body], { type: 'application/json' }));

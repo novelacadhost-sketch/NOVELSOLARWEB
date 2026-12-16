@@ -91,6 +91,7 @@ class NSWA_Admin {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'WhatsApp Rotator', 'nswa' ); ?></h1>
+			<p><a class="button" href="<?php echo esc_url( NSWA_Dashboard::url() ); ?>"><?php esc_html_e( 'See click statistics', 'nswa' ); ?></a></p>
 
 			<?php if ( isset( $_GET['nswa-saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Saved.', 'nswa' ); ?></p></div>
