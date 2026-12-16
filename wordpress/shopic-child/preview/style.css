@@ -2289,3 +2289,229 @@
 .novel-preview .woocommerce-breadcrumb {
 	display: none;
 }
+
+/* --------------------------------------------------------------------------
+ * Home page: header and hero (template 6319)
+ *
+ * The home header is a different Elementor template from every other page's
+ * (6289) and it also carries the hero slider, so the one-row treatment above
+ * cannot simply be pointed at it: the hero has to stay a block under the bar,
+ * and the bar must not be sticky or it would carry the hero down the page
+ * with it. So the template becomes a wrapping flex line: the header widgets
+ * share the first line, the hero is forced onto its own line below.
+ *
+ * Same width rules as 6289: single row from 1280, stacked rows between 1025
+ * and 1279 with the chrome stripped, phone header left alone. The slides are
+ * Elementor content and stay as they are; only how they are presented changes.
+ * If template 6319 is rebuilt, its element ids change and this stops matching.
+ * -------------------------------------------------------------------------- */
+
+/* --- 1025 and up: lose the chrome ---------------------------------------- */
+
+@media (min-width: 1025px) {
+	.novel-preview #masthead .elementor-6319 {
+		background: #fff;
+	}
+
+	/* The tagline, the social icons, the vertical category menu and the
+	   breadcrumb. The strip also holds the account link, which survives on
+	   the 1280+ bar below. */
+	.novel-preview #masthead .elementor-6319 .elementor-widget-text-editor,
+	.novel-preview #masthead .elementor-6319 .elementor-widget-social-icons,
+	.novel-preview #masthead .elementor-6319 .elementor-widget-shopic-vertical-menu,
+	.novel-preview #masthead .elementor-6319 .elementor-widget-shopic-breadcrumb,
+	.novel-preview #masthead .elementor-6319 .elementor-element-ab46e46 {
+		display: none;
+	}
+}
+
+@media (min-width: 1025px) and (max-width: 1279.98px) {
+	.novel-preview #masthead .elementor-6319 > .elementor-element-662e2b7 {
+		display: none;
+	}
+}
+
+/* --- 1280 and up: one row, hero underneath ------------------------------- */
+
+@media (min-width: 1280px) {
+	.novel-preview #masthead .elementor-6319 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 1rem;
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 0 1.25rem;
+	}
+
+	.novel-preview #masthead .elementor-6319 > .elementor-element-662e2b7,
+	.novel-preview #masthead .elementor-6319 > .elementor-element-aeaa3ed,
+	.novel-preview #masthead .elementor-6319 > .elementor-element-662e2b7 .elementor-container,
+	.novel-preview #masthead .elementor-6319 > .elementor-element-aeaa3ed .elementor-container,
+	.novel-preview #masthead .elementor-6319 > .elementor-section .elementor-column,
+	.novel-preview #masthead .elementor-6319 > .elementor-section .elementor-widget-wrap,
+	.novel-preview #masthead .elementor-6319 > .elementor-section .e-con {
+		display: contents;
+	}
+
+	.novel-preview #masthead .elementor-6319 > .elementor-section .elementor-widget {
+		width: auto;
+		margin: 0;
+	}
+
+	.novel-preview #masthead .elementor-6319 .elementor-widget-shopic-site-logo {
+		order: 1;
+		flex: 0 0 auto;
+		padding: 12px 0;
+	}
+
+	.novel-preview #masthead .elementor-6319 .elementor-widget-shopic-nav-menu {
+		order: 2;
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.novel-preview #masthead .elementor-6319 .elementor-widget-shopic-header-group {
+		order: 3;
+		flex: 0 0 auto;
+	}
+
+	/* The hero keeps its own line. */
+	.novel-preview #masthead .elementor-6319 > .e-con.e-parent {
+		order: 10;
+		flex: 0 0 100%;
+		width: 100%;
+		max-width: 100%;
+	}
+
+	/* Same width budget as the other pages' bar: icons say what their labels
+	   said, and the search is one control among several. */
+	.novel-preview #masthead .elementor-6319 .site-header-account .account-content,
+	.novel-preview #masthead .elementor-6319 .wishlist-content,
+	.novel-preview #masthead .elementor-6319 .wishlist-count-text,
+	.novel-preview #masthead .elementor-6319 .site-header-cart .woocommerce-Price-amount {
+		display: none;
+	}
+
+	.novel-preview #masthead .elementor-6319 .site-header-account {
+		width: auto;
+	}
+
+	.novel-preview #masthead .elementor-6319 form.woocommerce-product-search,
+	.novel-preview #masthead .elementor-6319 .search-field {
+		width: 12.5rem;
+		max-width: 12.5rem;
+	}
+
+	.novel-preview #masthead .elementor-6319 .main-navigation > div > ul {
+		flex-wrap: nowrap;
+		justify-content: flex-start;
+	}
+
+	.novel-preview #masthead .elementor-6319 .main-navigation > div > ul > li > a {
+		padding-left: 0.625rem;
+		padding-right: 0.625rem;
+		white-space: nowrap;
+	}
+}
+
+/* --- the hero: a contained card, not a full-bleed stage ------------------ */
+
+.novel-preview .elementor-6319 .ns-slider-container {
+	max-width: 1200px;
+	margin: 1.5rem auto 0;
+	/* White, not tinted: the slide photos have white backgrounds and the
+	   slider's transform stops mix-blend-mode reaching the card behind them,
+	   so a tinted card shows every photo as a lighter box. */
+	background: #fff;
+	border: 1px solid #f1f5f9;
+	border-radius: 24px;
+	box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.1);
+}
+
+/* Sizes and spacing only on wide screens: the theme has its own tablet
+   and phone rules for these, and overriding them there would undo them. */
+@media (min-width: 993px) {
+	.novel-preview .elementor-6319 .ns-slide {
+		min-height: 440px;
+	}
+
+	.novel-preview .elementor-6319 .ns-slide-image img {
+		max-width: 400px;
+		max-height: 360px;
+	}
+
+	.novel-preview .elementor-6319 .ns-slide-content {
+		padding: 48px 6% 48px 2%;
+	}
+}
+
+/* One title colour. The per-slide gradients were red, orange, green and
+   blue; a navy title keeps every slide in the same family as the rest. */
+.novel-preview .elementor-6319 .ns-slide-content h3,
+.novel-preview .elementor-6319 .ns-slide-content h3[class*="ns-color-"] {
+	background: none;
+	-webkit-text-fill-color: #0f172a;
+	color: #0f172a;
+	letter-spacing: -0.01em;
+}
+
+@media (min-width: 993px) {
+	.novel-preview .elementor-6319 .ns-slide-content h3 {
+		font-size: 32px;
+	}
+
+	.novel-preview .elementor-6319 .ns-slide-content p {
+		font-size: 16px;
+	}
+}
+
+.novel-preview .elementor-6319 .ns-slide-content p {
+	color: #64748b;
+}
+
+.novel-preview .elementor-6319 .ns-btn {
+	background-color: #002888;
+	color: #fff;
+	border-radius: 12px;
+	padding: 13px 26px;
+	font-weight: 700;
+	font-size: 14px;
+	transition: background-color 0.2s ease;
+}
+
+.novel-preview .elementor-6319 .ns-btn:hover {
+	background-color: #1e3a8a;
+	color: #fff;
+}
+
+/* The arrows sat on the very edge of the card. */
+.novel-preview .elementor-6319 .ns-slider-btn {
+	background: #fff !important;
+	color: #0f172a !important;
+	border: 1px solid #e2e8f0 !important;
+	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+	width: 40px !important;
+	height: 40px !important;
+	padding: 0 !important;
+	display: grid !important;
+	place-items: center;
+}
+
+.novel-preview .elementor-6319 .ns-slider-btn:hover {
+	background: #f8fafc !important;
+}
+
+.novel-preview .elementor-6319 .ns-prev-btn {
+	left: 16px;
+}
+
+.novel-preview .elementor-6319 .ns-next-btn {
+	right: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.novel-preview .elementor-6319 .ns-btn {
+		transition: none;
+	}
+}
