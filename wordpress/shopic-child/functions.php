@@ -278,6 +278,9 @@ require_once __DIR__ . '/inc/ns-llms.php';
  */
 require_once __DIR__ . '/inc/ns-robots.php';
 
+// [ns_year] shortcode for the footer copyright line.
+require_once __DIR__ . '/inc/ns-year.php';
+
 /**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
