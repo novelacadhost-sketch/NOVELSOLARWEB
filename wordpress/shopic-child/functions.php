@@ -274,6 +274,11 @@ require_once __DIR__ . '/inc/ns-redirects.php';
 require_once __DIR__ . '/inc/ns-llms.php';
 
 /**
+ * Extra robots.txt rules (compare and wishlist action links).
+ */
+require_once __DIR__ . '/inc/ns-robots.php';
+
+/**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
  */
