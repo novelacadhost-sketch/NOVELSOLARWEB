@@ -18,7 +18,7 @@
             v-for="t in TABS"
             :key="t.id"
             class="px-4 py-2 rounded-xl text-sm font-bold border transition"
-            :class="tab === t.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'"
+            :class="tab === t.id ? 'bg-brand text-white border-brand' : 'bg-white text-slate-600 border-slate-200'"
             @click="tab = t.id"
           >
             {{ t.label }}
@@ -180,7 +180,7 @@
                 <td class="px-5 py-4 text-xs text-slate-500 max-w-xs break-words">{{ row.lastError || '—' }}</td>
                 <td class="px-5 py-4 text-right">
                   <button
-                    class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold disabled:opacity-40"
+                    class="px-3 py-2 rounded-xl bg-brand text-white text-xs font-bold disabled:opacity-40"
                     :disabled="retrying === row.id"
                     @click="retry(row.id)"
                   >

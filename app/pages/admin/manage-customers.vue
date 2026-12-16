@@ -20,7 +20,7 @@
 
     <main class="max-w-7xl mx-auto px-6 py-8">
       <div v-if="pending" class="flex flex-col items-center justify-center py-20">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-900 mb-4" />
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand mb-4" />
         <p class="text-slate-500 font-medium">Loading customers...</p>
       </div>
 

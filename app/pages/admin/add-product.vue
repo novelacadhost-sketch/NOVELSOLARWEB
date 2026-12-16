@@ -402,7 +402,7 @@ const handleLogout = async () => {
               <button
                 type="button"
                 :disabled="isUploading"
-                class="flex items-center gap-2 px-6 py-3 bg-slate-900 text-white font-bold rounded-2xl hover:bg-slate-800 transition-all disabled:opacity-50 shadow-lg shadow-slate-900/10"
+                class="flex items-center gap-2 px-6 py-3 bg-brand text-white font-bold rounded-2xl hover:bg-brand-hover transition-all disabled:opacity-50 shadow-lg shadow-brand/10"
                 @click="addProduct"
               >
                 <span class="material-symbols-outlined text-lg">add_circle</span>
@@ -830,7 +830,7 @@ const handleLogout = async () => {
 
         <!-- Final Publish Bar -->
         <div
-          class="fixed bottom-10 left-1/2 -translate-x-1/2 z-40 bg-white/80 backdrop-blur-xl px-10 py-6 rounded-[2.5rem] shadow-2xl shadow-slate-900/10 border border-white/50 flex items-center gap-10"
+          class="fixed bottom-10 left-1/2 -translate-x-1/2 z-40 bg-white/80 backdrop-blur-xl px-10 py-6 rounded-[2.5rem] shadow-2xl shadow-brand/10 border border-white/50 flex items-center gap-10"
         >
           <div class="hidden sm:block">
             <p class="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] mb-1">Queue Status</p>

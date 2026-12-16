@@ -806,7 +806,7 @@ function describeChange(change: ChangeRow): string {
             </label>
             <button
               type="button"
-              class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
+              class="rounded-xl bg-brand px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
               :disabled="isReportLoading"
               @click="loadReport"
             >

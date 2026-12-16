@@ -541,7 +541,7 @@ onUnmounted(() => {
                       class="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-black transition-all"
                       :class="
                         editForm.isDisabled
-                          ? 'bg-slate-900 text-white hover:bg-slate-800'
+                          ? 'bg-brand text-white hover:bg-brand-hover'
                           : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
                       "
                       :disabled="isSaving"
@@ -600,7 +600,7 @@ onUnmounted(() => {
 
                     <div class="mt-4 flex flex-wrap gap-3">
                       <label
-                        class="px-4 py-3 bg-slate-900 text-white font-black rounded-2xl hover:bg-slate-800 transition-all text-xs uppercase cursor-pointer"
+                        class="px-4 py-3 bg-brand text-white font-black rounded-2xl hover:bg-brand-hover transition-all text-xs uppercase cursor-pointer"
                       >
                         Upload New
                         <input

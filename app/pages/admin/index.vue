@@ -12,7 +12,7 @@
             href="/"
             target="_blank"
             rel="noopener"
-            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-5 py-3 rounded-xl transition-colors"
+            class="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-bold px-5 py-3 rounded-xl transition-colors"
           >
             <span class="material-symbols-outlined text-base">open_in_new</span>
             View Live Site

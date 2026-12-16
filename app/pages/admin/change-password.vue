@@ -181,7 +181,7 @@ const handleLogout = async () => {
         <button
           type="button"
           :disabled="isSubmitting"
-          class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/20 disabled:opacity-50"
+          class="w-full bg-brand text-white py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-brand-hover transition-all shadow-lg shadow-brand/20 disabled:opacity-50"
           @click="changePassword"
         >
           {{ isSubmitting ? 'Updating...' : 'Change Password' }}

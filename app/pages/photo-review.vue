@@ -307,7 +307,7 @@ onBeforeUnmount(() => {
         >
         <p class="text-xs text-slate-500 mt-2">So we know who identified what, and so two people don't clash.</p>
         <button
-          class="mt-4 w-full rounded-lg bg-slate-900 text-white font-semibold p-3 disabled:opacity-40"
+          class="mt-4 w-full rounded-lg bg-brand text-white font-semibold p-3 disabled:opacity-40"
           :disabled="reviewer.trim().length < 2"
           @click="start"
         >
@@ -447,7 +447,7 @@ onBeforeUnmount(() => {
                   class="text-[11px] px-2 py-1 rounded-md border"
                   :class="
                     choices[m.file]?.role === r.key
-                      ? 'bg-slate-900 text-white border-slate-900'
+                      ? 'bg-brand text-white border-brand'
                       : 'border-slate-200 text-slate-500'
                   "
                   :title="r.hint"

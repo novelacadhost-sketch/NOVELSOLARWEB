@@ -13,6 +13,8 @@ export default {
       colors: {
         primary: '#1E3A8A',
         secondary: '#EF4444',
+        // The storefront navy (WordPress theme --primary). Admin buttons use this.
+        brand: { DEFAULT: '#002888', hover: '#1E3A8A' },
       },
     },
   },
