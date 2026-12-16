@@ -32,6 +32,9 @@ class NSWA_Settings {
 			'track_clicks' => 'yes',
 			'button_side'  => 'right',
 			'button_bottom' => 90,
+			// Below 1025px the theme shows a bottom menu bar about 80px tall, which a
+			// desktop-sized offset leaves the button sitting on top of.
+			'button_bottom_mobile' => 96,
 			'button_gap'   => 20,
 			'agents'       => array(),
 		);
@@ -171,6 +174,7 @@ class NSWA_Settings {
 		$clean['button_side'] = in_array( $side, array( 'right', 'left' ), true ) ? $side : 'right';
 
 		$clean['button_bottom'] = max( 0, min( 400, isset( $raw['button_bottom'] ) ? (int) $raw['button_bottom'] : 0 ) );
+		$clean['button_bottom_mobile'] = max( 0, min( 400, isset( $raw['button_bottom_mobile'] ) ? (int) $raw['button_bottom_mobile'] : 96 ) );
 		$clean['button_gap']    = max( 0, min( 400, isset( $raw['button_gap'] ) ? (int) $raw['button_gap'] : 0 ) );
 
 		$agents = array();

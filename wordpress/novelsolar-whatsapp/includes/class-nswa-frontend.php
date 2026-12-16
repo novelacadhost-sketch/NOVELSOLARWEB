@@ -105,8 +105,9 @@ class NSWA_Frontend {
 		$fallback = 'https://wa.me/' . rawurlencode( $agents[0]['number'] );
 
 		$style = sprintf(
-			'bottom:%dpx;%s:%dpx;',
+			'--nswa-bottom:%dpx;--nswa-bottom-m:%dpx;%s:%dpx;',
 			(int) $settings['button_bottom'],
+			(int) $settings['button_bottom_mobile'],
 			'left' === $settings['button_side'] ? 'left' : 'right',
 			(int) $settings['button_gap']
 		);

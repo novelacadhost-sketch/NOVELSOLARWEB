@@ -292,10 +292,17 @@ class NSWA_Admin {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="nswa-bottom"><?php esc_html_e( 'Distance from the bottom', 'nswa' ); ?></label></th>
+						<th scope="row"><label for="nswa-bottom"><?php esc_html_e( 'Distance from the bottom (computers)', 'nswa' ); ?></label></th>
 						<td>
 							<input type="number" id="nswa-bottom" min="0" max="400" style="width:80px;" name="nswa[button_bottom]" value="<?php echo esc_attr( (string) $settings['button_bottom'] ); ?>" /> px
 							<p class="description"><?php esc_html_e( 'Raise this above the phone menu bar so the button does not sit on top of it. 90 clears a typical bar.', 'nswa' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="nswa-bottom-m"><?php esc_html_e( 'Distance from the bottom (phones and tablets)', 'nswa' ); ?></label></th>
+						<td>
+							<input type="number" id="nswa-bottom-m" min="0" max="400" style="width:80px;" name="nswa[button_bottom_mobile]" value="<?php echo esc_attr( (string) $settings['button_bottom_mobile'] ); ?>" /> px
+							<p class="description"><?php esc_html_e( 'Used on screens under 1025px wide, including foldables, where the theme shows a menu bar along the bottom (about 80px tall). 96 clears it, so the button never covers Wishlist or the other menu items.', 'nswa' ); ?></p>
 						</td>
 					</tr>
 					<tr>

@@ -3,6 +3,7 @@
 
 .nswa-float {
 	position: fixed;
+	bottom: var(--nswa-bottom, 90px);
 	z-index: 99998;
 	display: flex;
 	align-items: center;
@@ -31,6 +32,14 @@
 	width: 32px;
 	height: 32px;
 	fill: #fff;
+}
+
+/* Phones, folded and unfolded foldables and tablets: the theme's bottom menu
+   bar is showing, so use the phone distance, plus the home-gesture inset. */
+@media (max-width: 1024.98px) {
+	.nswa-float {
+		bottom: calc(var(--nswa-bottom-m, 96px) + env(safe-area-inset-bottom, 0px));
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       NovelSolar WhatsApp Rotator
  * Description:       Shares WhatsApp enquiries across several numbers instead of one, picking an agent per visitor.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            NovelSolar
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NSWA_VERSION', '1.1.0' );
+define( 'NSWA_VERSION', '1.2.0' );
 define( 'NSWA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NSWA_URL', plugin_dir_url( __FILE__ ) );
 
