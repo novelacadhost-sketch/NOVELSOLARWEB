@@ -3659,3 +3659,72 @@
 .novel-preview.woocommerce-order-received .woocommerce-table--order-details a.cancel {
 	white-space: nowrap;
 }
+
+/* --------------------------------------------------------------------------
+ * My account: the sign-in page (signed-out visitors)
+ *
+ * Registration is off on this shop, so this page is a single login form.
+ * It was a grey slab (the theme's #f8f6f6 on the inner wrapper) with "Remember
+ * me" and the lost-password link dropped outside it, the link underlined like
+ * body text. The form itself is the white card now, 440px and centred like the
+ * thank-you card, with both links inside it under the button.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview.woocommerce-account:not(.logged-in) form.woocommerce-form-login {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1rem;
+	box-sizing: border-box;
+	max-width: 440px;
+	margin: 2rem auto;
+	padding: 1.75rem;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview.woocommerce-account:not(.logged-in) .woocommerce-form-login-wrap {
+	flex: 1 1 100%;
+	padding: 0;
+	background: transparent;
+	border: 0;
+}
+
+.novel-preview.woocommerce-account:not(.logged-in) .login-form-title {
+	margin: 0 0 1.25rem;
+	font-size: 1.5rem;
+	font-weight: 800;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-account:not(.logged-in) .woocommerce-form-login__submit {
+	display: block;
+	width: 100%;
+	padding: 1rem 1.25rem;
+	border-radius: 0.75rem;
+	font-weight: 800;
+}
+
+.novel-preview.woocommerce-account:not(.logged-in) .woocommerce-form-login__rememberme {
+	margin: 0;
+	font-size: 0.8125rem;
+	color: #475569;
+}
+
+.novel-preview.woocommerce-account:not(.logged-in) .lost_password {
+	margin: 0;
+	font-size: 0.8125rem;
+}
+
+.novel-preview.woocommerce-account:not(.logged-in) .lost_password a {
+	font-weight: 600;
+	color: #002888;
+	text-decoration: none;
+}
+
+.novel-preview.woocommerce-account:not(.logged-in) .lost_password a:hover {
+	text-decoration: underline;
+}
