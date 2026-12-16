@@ -2275,3 +2275,17 @@
 		white-space: nowrap;
 	}
 }
+
+/* --------------------------------------------------------------------------
+ * No breadcrumbs
+ *
+ * Decided by Davies: the redesign has none. Hides only the trail
+ * (nav.woocommerce-breadcrumb), at every width, wherever it is printed. The
+ * page title that shares the header widget is a sibling and is left alone,
+ * and the BreadcrumbList structured data comes from Yoast, not this markup,
+ * so search engines still get it.
+ * -------------------------------------------------------------------------- */
+
+.novel-preview .woocommerce-breadcrumb {
+	display: none;
+}
