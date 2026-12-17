@@ -37,6 +37,9 @@ add_action(
 		}
 		echo "<style id=\"ns-klaviyo-off\">\n";
 		echo "div[role=\"dialog\"][class*=\"kl-private-reset-css\"]{display:none !important;}\n";
+		// The "Get solar deals" tab pinned bottom-left is a separate element
+		// (the popup's teaser) that reopens the popup, so it goes too.
+		echo "div[class*=\"kl-teaser-\"]{display:none !important;}\n";
 		echo "html.has-modal-open,html body.klaviyo-prevent-body-scrolling{overflow-y:auto !important;}\n";
 		echo "</style>\n";
 	},

@@ -3612,6 +3612,37 @@
 	color: #94a3b8;
 }
 
+/* The State dropdown (select2) showed its value low and clipped: the shared
+   control rule above gives the box 0.75rem of padding, while the theme gives
+   the value a 55px line-height, so the text overflowed the 48px box. Padding
+   moves to the value and the line height matches the box. */
+.novel-preview .select2-container .select2-selection--single {
+	padding: 0;
+	display: flex;
+	align-items: center;
+}
+
+.novel-preview .select2-container .select2-selection--single .select2-selection__rendered {
+	height: auto;
+	width: 100%;
+	padding: 0 2rem 0 0.75rem;
+	line-height: 46px;
+}
+
+.novel-preview .select2-container .select2-selection--single .select2-selection__arrow {
+	top: 1px;
+	right: 0.5rem;
+	height: 46px;
+}
+
+/* The theme pins the checkbox absolutely, which ignores the flex row below,
+   so it stayed at the far right of the heading. */
+.novel-preview.woocommerce-checkout #ship-to-different-address label input[type="checkbox"] {
+	position: static;
+	margin: 0;
+	flex: none;
+}
+
 /* "Ship to a different address?" put its checkbox at the far right of the
    heading, a long way from the words it answers. */
 .novel-preview.woocommerce-checkout #ship-to-different-address {
