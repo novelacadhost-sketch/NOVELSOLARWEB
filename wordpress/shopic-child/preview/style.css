@@ -3753,6 +3753,65 @@
 	text-decoration: underline;
 }
 
+/* The lost-password and set-new-password forms (same endpoint, same markup):
+ * the sign-in card's look, so the two pages read as one flow. The heading is
+ * generated because the page has none of its own. */
+.novel-preview.woocommerce-lost-password form.lost_reset_password {
+	box-sizing: border-box;
+	max-width: 440px;
+	margin: 2rem auto;
+	padding: 1.75rem;
+	background: #fff;
+	border: 1px solid #f3f4f6;
+	border-radius: 1rem;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.novel-preview.woocommerce-lost-password form.lost_reset_password::before {
+	content: "Reset your password";
+	display: block;
+	margin: 0 0 0.75rem;
+	font-size: 1.5rem;
+	font-weight: 800;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-lost-password form.lost_reset_password > p:first-of-type {
+	margin: 0 0 1.25rem;
+	font-size: 0.875rem;
+	line-height: 1.6;
+	color: #64748b;
+}
+
+/* The theme floats .form-row-first to half width; the field and button take the row. */
+.novel-preview.woocommerce-lost-password form.lost_reset_password .form-row {
+	float: none;
+	width: 100%;
+	margin: 0 0 1rem;
+	padding: 0;
+}
+
+.novel-preview.woocommerce-lost-password form.lost_reset_password .clear {
+	display: none;
+}
+
+.novel-preview.woocommerce-lost-password form.lost_reset_password label {
+	display: block;
+	margin-bottom: 0.375rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.novel-preview.woocommerce-lost-password form.lost_reset_password .woocommerce-Button {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 1rem 1.25rem;
+	border-radius: 0.75rem;
+	font-weight: 800;
+}
+
 /* --------------------------------------------------------------------------
  * Empty cart
  *
