@@ -190,6 +190,17 @@ const cards = computed(() => [
     disabled: false,
   },
   {
+    to: '/admin/raffle',
+    title: 'Party raffle',
+    subtitle: 'Raffle numbers 1 to 1000 given out through the sign-up QR code, with the list for the draw.',
+    icon: 'redeem',
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-600',
+    decorClass: 'text-amber-500',
+    linkColor: 'text-amber-600',
+    disabled: false,
+  },
+  {
     to: '/admin/manage-dealers',
     title: 'Dealer Applications',
     subtitle: 'Review incoming dealer applications, manage wholesale pricing access, and track setup invitations.',

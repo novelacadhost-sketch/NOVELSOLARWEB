@@ -29,6 +29,10 @@ function getRateLimitConfig(path: string, isAnonymous: boolean) {
   // Staff sign in by name. Offices share one IP, so this has to allow a room of people registering at once.
   // Dealers and partners: a public form with no read-back, so a tighter budget than staff.
   if (path.startsWith('/api/partner/')) return { maxRequests: 20, windowSizeInSeconds: 60, bucket: 'partner' }
+  // Raffle form: a venue's guests may share one Wi-Fi address, so the register budget has to cover a queue of
+  // people, yet stay far short of the 1000 tickets in a minute a script could take. Verify is only a lookup.
+  if (path === '/api/raffle/register') return { maxRequests: 40, windowSizeInSeconds: 60, bucket: 'raffle-register' }
+  if (path.startsWith('/api/raffle/')) return { maxRequests: 120, windowSizeInSeconds: 60, bucket: 'raffle' }
   if (path.startsWith('/api/party/')) return { maxRequests: 60, windowSizeInSeconds: 60, bucket: 'party' }
   if (path.startsWith('/api/admin/')) return { maxRequests: 60, windowSizeInSeconds: 60, bucket: 'admin' }
   return { maxRequests: 100, windowSizeInSeconds: 60, bucket: 'api' }

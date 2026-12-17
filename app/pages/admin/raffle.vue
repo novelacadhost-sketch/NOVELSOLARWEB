@@ -1,0 +1,206 @@
+<template>
+  <div class="min-h-screen bg-slate-50 py-8 px-4">
+    <div class="max-w-5xl mx-auto flex flex-col gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <NuxtLink to="/admin" class="text-sm font-bold text-slate-500 hover:text-slate-800">&larr; Admin</NuxtLink>
+          <h1 class="text-2xl font-black text-[#0B1F6B]">Party raffle</h1>
+          <p class="text-sm text-slate-500">
+            Numbers 1 to {{ RAFFLE_MAX }}, given out as people register. Download the list to run the draw offline.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold" @click="refresh()">
+            Refresh
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-xl bg-[#0B1F6B] text-white text-sm font-bold disabled:opacity-60"
+            :disabled="!tickets.length"
+            @click="downloadCsv"
+          >
+            Download CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div v-for="tile in tiles" :key="tile.label" class="bg-white rounded-2xl border border-slate-100 p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ tile.label }}</p>
+          <p class="text-3xl font-black text-slate-900 tabular-nums">{{ tile.value }}</p>
+        </div>
+      </div>
+
+      <section class="bg-white rounded-2xl border border-slate-100 p-5 flex flex-wrap items-center gap-6">
+        <div ref="qrBox" class="shrink-0">
+          <QrcodeVue :value="formUrl" :size="160" :margin="2" level="H" render-as="canvas" foreground="#0B1F6B" background="#ffffff" />
+        </div>
+        <div class="flex-1 min-w-[16rem] flex flex-col gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-700">Poster QR code</h2>
+            <p class="text-sm text-slate-500">Opens the sign-up form: <span class="font-mono text-xs break-all">{{ formUrl }}</span></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="px-4 py-2 rounded-xl bg-[#0B1F6B] text-white text-sm font-bold" @click="downloadPoster">
+              Download QR for the poster
+            </button>
+            <button type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold" @click="copyLink">
+              {{ copied ? 'Copied' : 'Copy form link' }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <input
+        v-model="search"
+        type="search"
+        placeholder="Search by number, name, phone or company"
+        class="px-4 py-3 rounded-xl border border-slate-200 bg-white"
+      >
+
+      <p v-if="error" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">Could not load tickets.</p>
+      <p v-if="deleteError" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">{{ deleteError }}</p>
+
+      <div class="bg-white rounded-2xl border border-slate-100 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-left text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100">
+            <tr>
+              <th class="px-4 py-3">No.</th>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">With</th>
+              <th class="px-4 py-3">Phone</th>
+              <th class="px-4 py-3">Registered</th>
+              <th class="px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="pending && !tickets.length"><td colspan="6" class="px-4 py-6 text-center text-slate-400">Loading…</td></tr>
+            <tr v-else-if="!shown.length">
+              <td colspan="6" class="px-4 py-6 text-center text-slate-400">
+                {{ tickets.length ? 'Nobody matches that search.' : 'No tickets yet.' }}
+              </td>
+            </tr>
+            <tr v-for="t in shown" :key="t.id" class="border-b border-slate-50 last:border-0">
+              <td class="px-4 py-3 font-black tabular-nums text-[#0B1F6B]">{{ raffleTicketLabel(t.number) }}</td>
+              <td class="px-4 py-3 font-semibold text-slate-900">{{ t.fullName }}</td>
+              <td class="px-4 py-3 text-slate-700">{{ t.company || RAFFLE_ROLES[t.role] }}</td>
+              <td class="px-4 py-3 whitespace-nowrap">{{ t.phone }}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-slate-500">{{ formatDate(t.createdAt) }}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <template v-if="confirming === t.id">
+                  <button type="button" class="text-xs font-bold text-red-600 mr-3" :disabled="deleting" @click="remove(t.id)">
+                    {{ deleting ? 'Deleting…' : 'Delete' }}
+                  </button>
+                  <button type="button" class="text-xs font-bold text-slate-500" @click="confirming = null">Cancel</button>
+                </template>
+                <button v-else type="button" class="text-xs font-bold text-slate-400 hover:text-red-600" @click="confirming = t.id">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import QrcodeVue from 'qrcode.vue'
+import { RAFFLE_MAX, RAFFLE_ROLES, raffleTicketLabel, type RaffleAdminRow } from '#shared/partyRaffle'
+
+definePageMeta({ middleware: 'admin' })
+useHead({ title: 'Party raffle | Novel Solar Admin' })
+
+const { $apiFetch } = useNuxtApp()
+const { data, pending, error, refresh } = await useFetch<{ tickets: RaffleAdminRow[] }>('/api/admin/raffle', {
+  headers: useRequestHeaders(['cookie']),
+})
+
+const tickets = computed(() => data.value?.tickets ?? [])
+const search = ref('')
+const shown = computed(() => {
+  const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  return tickets.value.filter((t) => {
+    const hay = `${t.number} ${raffleTicketLabel(t.number)} ${t.fullName} ${t.phone} ${t.company ?? ''} ${RAFFLE_ROLES[t.role]}`.toLowerCase()
+    return words.every((w) => hay.includes(w))
+  })
+})
+
+const tiles = computed(() => [
+  { label: 'Tickets given', value: tickets.value.length },
+  { label: 'Left', value: RAFFLE_MAX - tickets.value.length },
+  { label: 'Staff and guests', value: tickets.value.filter((t) => t.role !== 'partner').length },
+  { label: 'Partners', value: tickets.value.filter((t) => t.role === 'partner').length },
+])
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+const confirming = ref<string | null>(null)
+const deleting = ref(false)
+const deleteError = ref<string | null>(null)
+async function remove(id: string) {
+  deleting.value = true
+  deleteError.value = null
+  try {
+    await $apiFetch('/api/admin/raffle/delete', { method: 'POST', body: { id } })
+    confirming.value = null
+    await refresh()
+  } catch (err) {
+    deleteError.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Could not delete the ticket.'
+  } finally {
+    deleting.value = false
+  }
+}
+
+// The sign-up form lives on whichever host this admin page is opened from.
+const formUrl = computed(() => (import.meta.client ? `${window.location.origin}/raffle` : ' '))
+const qrBox = ref<HTMLElement | null>(null)
+const copied = ref(false)
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(formUrl.value)
+    copied.value = true
+    setTimeout(() => (copied.value = false), 2000)
+  } catch {
+    copied.value = false
+  }
+}
+
+/** A large PNG with a quiet white border, ready to drop on a poster. */
+async function downloadPoster() {
+  const source = qrBox.value?.querySelector('canvas')
+  if (!source) return
+  const out = document.createElement('canvas')
+  out.width = out.height = 1200
+  const ctx = out.getContext('2d')!
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, 1200, 1200)
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(source, 80, 80, 1040, 1040)
+  const a = document.createElement('a')
+  a.href = out.toDataURL('image/png')
+  a.download = 'raffle-signup-qr.png'
+  a.click()
+}
+
+// Names and companies are typed by the public: a leading = + - @ would run as a
+// formula when the file is opened in Excel, so such cells get a leading quote.
+const safeCell = (value: unknown) => {
+  const text = String(value)
+  return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`
+}
+
+function downloadCsv() {
+  const header = ['Number', 'Name', 'Phone', 'Role', 'Company', 'Registered']
+  const rows = tickets.value.map((t) => [t.number, t.fullName, t.phone, RAFFLE_ROLES[t.role], t.company ?? '', t.createdAt])
+  const csv = [header, ...rows].map((row) => row.map(safeCell).join(',')).join('\r\n')
+  const url = URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF) + csv], { type: 'text/csv' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'party-raffle-tickets.csv'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+</script>
