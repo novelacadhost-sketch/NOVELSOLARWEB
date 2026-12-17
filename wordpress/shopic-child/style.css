@@ -404,3 +404,29 @@ body.woocommerce-checkout {
         width: 25.664%;
     }
 }
+
+/* Home page "Empowering Your Future" banner (Elementor widget c95f2cc): a soft
+   white fade over the photo so the dark heading stays readable. Top-to-bottom
+   on phones, where the text covers most of the width; left-to-right from
+   768px, where the picture's house sits on the right. */
+.elementor-element-c95f2cc .elementor-cta__bg-wrapper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.7) 60%, rgba(255, 255, 255, 0.35) 100%);
+}
+
+@media (min-width: 768px) {
+    .elementor-element-c95f2cc .elementor-cta__bg-wrapper::after {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.75) 40%, rgba(255, 255, 255, 0) 72%);
+    }
+}
+
+/* Same banner: the text block is centred in the band, which put it low, beside
+   the house. Lift it into the open sky from 768px up. */
+@media (min-width: 768px) {
+    .elementor-element-c95f2cc .elementor-cta__content {
+        padding-bottom: 170px !important;
+    }
+}
