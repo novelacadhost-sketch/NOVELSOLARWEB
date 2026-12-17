@@ -61,6 +61,31 @@ export function raffleNameKey(value: string): string {
     .join(' ')
 }
 
+/**
+ * Tickets whose names look like the same person: the same words in any order, or
+ * one name's words all inside the other's ("Ada Obi" and "Ada Chidi Obi"). Only
+ * names of two or more words are compared, so a single shared first name proves
+ * nothing. Returns, for each ticket id, the numbers of the OTHER tickets it
+ * resembles. A flag for a person to look at, never a reason to refuse anyone:
+ * two people can genuinely share a name.
+ */
+export function raffleLikelyDuplicates(rows: { id: string; number: number; fullName: string }[]): Map<string, number[]> {
+  const words = rows.map((r) => new Set(raffleNameKey(r.fullName).split(' ').filter(Boolean)))
+  const found = new Map<string, number[]>()
+  const subset = (a: Set<string>, b: Set<string>) => [...a].every((w) => b.has(w))
+  for (let i = 0; i < rows.length; i++) {
+    for (let j = i + 1; j < rows.length; j++) {
+      const a = words[i]!
+      const b = words[j]!
+      if (Math.min(a.size, b.size) < 2) continue
+      if (!subset(a, b) && !subset(b, a)) continue
+      found.set(rows[i]!.id, [...(found.get(rows[i]!.id) ?? []), rows[j]!.number])
+      found.set(rows[j]!.id, [...(found.get(rows[j]!.id) ?? []), rows[i]!.number])
+    }
+  }
+  return found
+}
+
 /** The last ten digits, so +234 803 123 4567 and 0803 123 4567 match. Null if too short to be a phone number. */
 export function rafflePhoneKey(value: string): string | null {
   const digits = value.replace(/\D/g, '')

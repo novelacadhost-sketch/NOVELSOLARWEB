@@ -261,9 +261,22 @@ async function show(t: RaffleTicket) {
 onMounted(async () => {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as RaffleTicket | null
-    if (saved?.token && saved.number) await show(saved)
+    if (saved?.token && saved.number) {
+      await show(saved)
+      return
+    }
   } catch {
     localStorage.removeItem(STORAGE_KEY)
+  }
+  // Storage was cleared but the browser's cookie still knows its ticket.
+  try {
+    const res = await $apiFetch<{ ticket: RaffleTicket | null }>('/api/raffle/mine')
+    if (res.ticket) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(res.ticket))
+      await show(res.ticket)
+    }
+  } catch {
+    // No cookie answer: the form simply stays open.
   }
 })
 

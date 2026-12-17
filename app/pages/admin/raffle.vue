@@ -24,7 +24,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div v-for="tile in tiles" :key="tile.label" class="bg-white rounded-2xl border border-slate-100 p-4">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ tile.label }}</p>
           <p class="text-3xl font-black text-slate-900 tabular-nums">{{ tile.value }}</p>
@@ -65,12 +65,23 @@
         </div>
       </section>
 
-      <input
-        v-model="search"
-        type="search"
-        placeholder="Search by number, name, phone or company"
-        class="px-4 py-3 rounded-xl border border-slate-200 bg-white"
-      >
+      <div class="flex flex-wrap gap-2">
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Search by number, name, phone or company"
+          class="flex-1 min-w-[16rem] px-4 py-3 rounded-xl border border-slate-200 bg-white"
+        >
+        <button
+          type="button"
+          class="px-4 py-3 rounded-xl border-2 text-sm font-bold transition"
+          :class="onlyDuplicates ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-200 bg-white text-slate-700'"
+          :aria-pressed="onlyDuplicates"
+          @click="onlyDuplicates = !onlyDuplicates"
+        >
+          Possible duplicates only
+        </button>
+      </div>
 
       <p v-if="error" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">Could not load tickets.</p>
       <p v-if="deleteError" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">{{ deleteError }}</p>
@@ -96,7 +107,12 @@
             </tr>
             <tr v-for="t in shown" :key="t.id" class="border-b border-slate-50 last:border-0">
               <td class="px-4 py-3 font-black tabular-nums text-[#0B1F6B]">{{ raffleTicketLabel(t.number) }}</td>
-              <td class="px-4 py-3 font-semibold text-slate-900">{{ t.fullName }}</td>
+              <td class="px-4 py-3">
+                <p class="font-semibold text-slate-900">{{ t.fullName }}</p>
+                <p v-if="duplicates.get(t.id)" class="text-xs font-bold text-amber-700">
+                  Similar name: {{ duplicates.get(t.id)!.map(raffleTicketLabel).join(', ') }}
+                </p>
+              </td>
               <td class="px-4 py-3 text-slate-700">{{ t.company || RAFFLE_ROLES[t.role] }}</td>
               <td class="px-4 py-3 whitespace-nowrap">{{ t.phone }}</td>
               <td class="px-4 py-3 whitespace-nowrap text-slate-500">{{ formatDate(t.createdAt) }}</td>
@@ -122,7 +138,7 @@
 <script setup lang="ts">
 import QrcodeVue from 'qrcode.vue'
 import { PARTY } from '#shared/party'
-import { RAFFLE_MAX, RAFFLE_ROLES, raffleTicketLabel, type RaffleAdminRow } from '#shared/partyRaffle'
+import { RAFFLE_MAX, RAFFLE_ROLES, raffleLikelyDuplicates, raffleTicketLabel, type RaffleAdminRow } from '#shared/partyRaffle'
 
 definePageMeta({ middleware: 'admin' })
 useHead({ title: 'Party raffle | Novel Solar Admin' })
@@ -134,9 +150,13 @@ const { data, pending, error, refresh } = await useFetch<{ tickets: RaffleAdminR
 
 const tickets = computed(() => data.value?.tickets ?? [])
 const search = ref('')
+const onlyDuplicates = ref(false)
+// Names that look like the same person, for a human to check before the draw.
+const duplicates = computed(() => raffleLikelyDuplicates(tickets.value))
 const shown = computed(() => {
   const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
   return tickets.value.filter((t) => {
+    if (onlyDuplicates.value && !duplicates.value.has(t.id)) return false
     const hay = `${t.number} ${raffleTicketLabel(t.number)} ${t.fullName} ${t.phone} ${t.company ?? ''} ${RAFFLE_ROLES[t.role]}`.toLowerCase()
     return words.every((w) => hay.includes(w))
   })
@@ -147,6 +167,7 @@ const tiles = computed(() => [
   { label: 'Left', value: RAFFLE_MAX - tickets.value.length },
   { label: 'Staff and guests', value: tickets.value.filter((t) => t.role !== 'partner').length },
   { label: 'Partners', value: tickets.value.filter((t) => t.role === 'partner').length },
+  { label: 'Possible duplicates', value: duplicates.value.size },
 ])
 
 const formatDate = (iso: string) =>

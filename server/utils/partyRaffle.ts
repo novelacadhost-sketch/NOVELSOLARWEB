@@ -56,6 +56,18 @@ async function findByPhone(phoneKey: string): Promise<TicketRow | null> {
 }
 
 /**
+ * The ticket this phone number already holds, if the name matches (so a lost
+ * picture can be fetched again). The same number under another name is refused,
+ * so nobody can read a stranger's ticket by typing their phone number.
+ */
+export async function findExistingRaffleTicket(entry: RaffleEntry): Promise<RaffleTicket | null> {
+  const existing = await findByPhone(rafflePhoneKey(entry.phone)!)
+  if (!existing) return null
+  if (existing.name_key === raffleNameKey(entry.fullName)) return toTicket(existing)
+  throw createError({ statusCode: 409, statusMessage: 'That phone number is already registered under another name.' })
+}
+
+/**
  * Gives the next number. Registering again with the same phone number AND the
  * same name returns the ticket already issued (a lost picture can be fetched
  * again); the same number under another name is refused, so nobody can read a
