@@ -8,6 +8,13 @@ import { PARTY_EVENT } from './party'
 export const RAFFLE_EVENT = PARTY_EVENT
 export const RAFFLE_MAX = 1000
 
+/**
+ * Where people are sent after saving their ticket, so the raffle brings visitors
+ * to the main site. The utm tags let marketing see that traffic in analytics.
+ */
+export const RAFFLE_AFTER_SAVE_URL =
+  'https://novelsolar.com/?utm_source=party-raffle&utm_medium=ticket&utm_campaign=eoy-2026'
+
 export const RAFFLE_ROLES = {
   staff: 'Novel Solar staff',
   partner: 'Dealer or partner',

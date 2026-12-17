@@ -105,14 +105,18 @@
         >
         <p v-else class="text-sm text-slate-400 py-16">Preparing your ticket…</p>
 
-        <a
+        <button
           v-if="picture"
-          :href="picture"
-          :download="`novelsolar-raffle-${ticket.number}.png`"
-          class="w-full py-4 rounded-2xl bg-[#0B1F6B] text-white font-bold hover:bg-[#08164d] transition"
+          type="button"
+          :disabled="saving"
+          class="w-full py-4 rounded-2xl bg-[#0B1F6B] text-white font-bold hover:bg-[#08164d] disabled:opacity-70 transition"
+          @click="saveAndGo"
         >
-          Save my ticket
-        </a>
+          {{ saving ? 'Saving… taking you to novelsolar.com' : 'Save my ticket' }}
+        </button>
+        <p v-if="picture" class="text-xs text-slate-500 -mt-2">
+          After saving you will be taken to novelsolar.com. Your ticket stays on this phone: open this page again any time to see it.
+        </p>
         <p class="text-xs text-slate-400">
           If the button does nothing on your phone, press and hold the picture and choose Save image, or take a screenshot.
         </p>
@@ -129,7 +133,7 @@
 <script setup lang="ts">
 import QrcodeVue from 'qrcode.vue'
 import { PARTY } from '#shared/party'
-import { RAFFLE_ROLES, raffleTicketLabel, type RaffleRole, type RaffleTicket } from '#shared/partyRaffle'
+import { RAFFLE_AFTER_SAVE_URL, RAFFLE_ROLES, raffleTicketLabel, type RaffleRole, type RaffleTicket } from '#shared/partyRaffle'
 
 /**
  * The party raffle sign-up, opened from the QR code on the poster. A page on its
@@ -262,6 +266,33 @@ onMounted(async () => {
     localStorage.removeItem(STORAGE_KEY)
   }
 })
+
+const saving = ref(false)
+
+/**
+ * Downloads the ticket picture, then sends the person to novelsolar.com. The
+ * short wait lets the phone start the download before this page is left.
+ */
+async function saveAndGo() {
+  if (!picture.value || !ticket.value || saving.value) return
+  saving.value = true
+  try {
+    const blob = await (await fetch(picture.value)).blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `novelsolar-raffle-${ticket.value.number}.png`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  } catch {
+    // The picture on screen can still be saved by hand; carry on to the site.
+  }
+  setTimeout(() => {
+    window.location.href = RAFFLE_AFTER_SAVE_URL
+  }, 2000)
+}
 
 async function submit() {
   error.value = ''
