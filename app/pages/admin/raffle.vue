@@ -33,8 +33,12 @@
 
       <section class="grid gap-4 sm:grid-cols-2">
         <div v-for="q in qrCodes" :key="q.id" class="bg-white rounded-2xl border border-slate-100 p-5 flex flex-col items-center gap-4 text-center">
-          <div :ref="(el) => setQrBox(q.id, el as HTMLElement | null)" class="shrink-0">
+          <div class="shrink-0">
             <QrcodeVue :value="q.url" :size="160" :margin="2" level="H" render-as="canvas" foreground="#0B1F6B" background="#ffffff" />
+          </div>
+          <!-- Full-size copy the downloads are made from, so printed codes are sharp. Never shown. -->
+          <div :ref="(el) => setQrBox(q.id, el as HTMLElement | null)" class="fixed -left-[9999px] top-0" aria-hidden="true">
+            <QrcodeVue :value="q.url" :size="1040" :margin="2" level="H" render-as="canvas" foreground="#0B1F6B" background="#ffffff" />
           </div>
           <div>
             <h2 class="text-sm font-bold text-slate-700">{{ q.title }}</h2>
@@ -44,6 +48,15 @@
           <div class="flex flex-wrap justify-center gap-2">
             <button type="button" class="px-4 py-2 rounded-xl bg-[#0B1F6B] text-white text-sm font-bold" @click="downloadPoster(q)">
               Download QR picture
+            </button>
+            <button
+              v-if="q.id === 'public'"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-[#0B1F6B] text-white text-sm font-bold disabled:opacity-60"
+              :disabled="pdfBusy"
+              @click="downloadPosterPdf(q)"
+            >
+              {{ pdfBusy ? 'Making PDF…' : 'Download poster (PDF)' }}
             </button>
             <button type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold" @click="copyLink(q)">
               {{ copied === q.id ? 'Copied' : 'Copy link' }}
@@ -108,6 +121,7 @@
 
 <script setup lang="ts">
 import QrcodeVue from 'qrcode.vue'
+import { PARTY } from '#shared/party'
 import { RAFFLE_MAX, RAFFLE_ROLES, raffleTicketLabel, type RaffleAdminRow } from '#shared/partyRaffle'
 
 definePageMeta({ middleware: 'admin' })
@@ -207,12 +221,49 @@ function downloadPoster(q: RaffleQr) {
   const ctx = out.getContext('2d')!
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, 1200, 1200)
-  ctx.imageSmoothingEnabled = false
-  ctx.drawImage(source, 80, 80, 1040, 1040)
+  // The hidden code is drawn 1040 wide, so it goes in at its own size: no resampling, sharp edges.
+  ctx.drawImage(source, 80, 80)
   const a = document.createElement('a')
   a.href = out.toDataURL('image/png')
   a.download = q.file
   a.click()
+}
+
+/** A4 poster: heading, the QR code, and the address written out for anyone who cannot scan. */
+const pdfBusy = ref(false)
+async function downloadPosterPdf(q: RaffleQr) {
+  const source = qrBoxes.get(q.id)?.querySelector('canvas')
+  if (!source) return
+  pdfBusy.value = true
+  try {
+    const logo = await new Promise<{ dataUrl: string; width: number; height: number } | null>((resolve) => {
+      const img = new Image()
+      img.onload = () => {
+        const c = document.createElement('canvas')
+        c.width = img.naturalWidth
+        c.height = img.naturalHeight
+        c.getContext('2d')!.drawImage(img, 0, 0)
+        resolve({ dataUrl: c.toDataURL('image/png'), width: c.width, height: c.height })
+      }
+      img.onerror = () => resolve(null)
+      img.src = '/images/logo.png'
+    })
+    const blob = await buildRafflePosterPdf({
+      qr: source.toDataURL('image/png'),
+      logo,
+      url: q.url,
+      eventName: PARTY.name,
+      eventDate: PARTY.partyDate,
+    })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'raffle-poster.pdf'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  } finally {
+    pdfBusy.value = false
+  }
 }
 
 // Names and companies are typed by the public: a leading = + - @ would run as a
