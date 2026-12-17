@@ -226,6 +226,17 @@
 	}
 }
 
+/* A page with the 300px filter sidebar leaves only ~690px for the grid at
+   1100px wide, which four across turns into 180px cards with names cut to a
+   few letters. Three across until the content is wide enough (~1250px). */
+@media (min-width: 1024px) and (max-width: 1249.98px) {
+	.novel-preview.shopic-sidebar-left ul.products li.product,
+	.novel-preview.shopic-sidebar-right ul.products li.product {
+		flex: 0 0 33.3333%;
+		max-width: 33.3333%;
+	}
+}
+
 /* The toolbar above the grid: sorting, count, pagination. shopic leaves these
    as loose inline text at three different baselines. One row, one rhythm. */
 .novel-preview .woocommerce-result-count {
