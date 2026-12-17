@@ -284,6 +284,9 @@ require_once __DIR__ . '/inc/ns-year.php';
 // Hide the Klaviyo sign-up popup on the cart and checkout.
 require_once __DIR__ . '/inc/ns-klaviyo.php';
 
+// novelsolar.com/raffledraw sends people to the party raffle form on the app.
+require_once __DIR__ . '/inc/ns-raffle.php';
+
 /**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
