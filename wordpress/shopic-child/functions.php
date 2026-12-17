@@ -287,6 +287,9 @@ require_once __DIR__ . '/inc/ns-klaviyo.php';
 // novelsolar.com/raffledraw sends people to the party raffle form on the app.
 require_once __DIR__ . '/inc/ns-raffle.php';
 
+// Bitrix24 call tracker snippet (public pages, not staff).
+require_once __DIR__ . '/inc/ns-bitrix-tracker.php';
+
 /**
  * Storefront preview — in-progress styling for opted-in staff only.
  * See preview/README.md. Delete this block to remove it entirely.
