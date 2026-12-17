@@ -31,21 +31,22 @@
         </div>
       </div>
 
-      <section class="bg-white rounded-2xl border border-slate-100 p-5 flex flex-wrap items-center gap-6">
-        <div ref="qrBox" class="shrink-0">
-          <QrcodeVue :value="formUrl" :size="160" :margin="2" level="H" render-as="canvas" foreground="#0B1F6B" background="#ffffff" />
-        </div>
-        <div class="flex-1 min-w-[16rem] flex flex-col gap-3">
-          <div>
-            <h2 class="text-sm font-bold text-slate-700">Poster QR code</h2>
-            <p class="text-sm text-slate-500">Opens the sign-up form: <span class="font-mono text-xs break-all">{{ formUrl }}</span></p>
+      <section class="grid gap-4 sm:grid-cols-2">
+        <div v-for="q in qrCodes" :key="q.id" class="bg-white rounded-2xl border border-slate-100 p-5 flex flex-col items-center gap-4 text-center">
+          <div :ref="(el) => setQrBox(q.id, el as HTMLElement | null)" class="shrink-0">
+            <QrcodeVue :value="q.url" :size="160" :margin="2" level="H" render-as="canvas" foreground="#0B1F6B" background="#ffffff" />
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class="px-4 py-2 rounded-xl bg-[#0B1F6B] text-white text-sm font-bold" @click="downloadPoster">
-              Download QR for the poster
+          <div>
+            <h2 class="text-sm font-bold text-slate-700">{{ q.title }}</h2>
+            <p class="text-xs text-slate-500">{{ q.note }}</p>
+            <p class="font-mono text-xs break-all mt-1">{{ q.url }}</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" class="px-4 py-2 rounded-xl bg-[#0B1F6B] text-white text-sm font-bold" @click="downloadPoster(q)">
+              Download QR picture
             </button>
-            <button type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold" @click="copyLink">
-              {{ copied ? 'Copied' : 'Copy form link' }}
+            <button type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold" @click="copyLink(q)">
+              {{ copied === q.id ? 'Copied' : 'Copy link' }}
             </button>
           </div>
         </div>
@@ -154,23 +155,52 @@ async function remove(id: string) {
   }
 }
 
-// The sign-up form lives on whichever host this admin page is opened from.
-const formUrl = computed(() => (import.meta.client ? `${window.location.origin}/raffle` : ' '))
-const qrBox = ref<HTMLElement | null>(null)
-const copied = ref(false)
-async function copyLink() {
+// Two ways in to the same form: the public address on novelsolar.com (it redirects here), and this
+// host's own address, which keeps working if that redirect is ever changed.
+interface RaffleQr {
+  id: string
+  title: string
+  note: string
+  url: string
+  file: string
+}
+const qrCodes = computed<RaffleQr[]>(() => [
+  {
+    id: 'public',
+    title: 'novelsolar.com/raffledraw',
+    note: 'For the poster. Shorter and easier to type if the code will not scan.',
+    url: 'https://novelsolar.com/raffledraw',
+    file: 'raffle-qr-novelsolar-raffledraw.png',
+  },
+  {
+    id: 'direct',
+    title: 'Direct link to the form',
+    note: 'Goes straight to the form on this site.',
+    url: import.meta.client ? `${window.location.origin}/raffle` : ' ',
+    file: 'raffle-qr-direct.png',
+  },
+])
+
+const qrBoxes = new Map<string, HTMLElement>()
+function setQrBox(id: string, el: HTMLElement | null) {
+  if (el) qrBoxes.set(id, el)
+  else qrBoxes.delete(id)
+}
+
+const copied = ref<string | null>(null)
+async function copyLink(q: RaffleQr) {
   try {
-    await navigator.clipboard.writeText(formUrl.value)
-    copied.value = true
-    setTimeout(() => (copied.value = false), 2000)
+    await navigator.clipboard.writeText(q.url)
+    copied.value = q.id
+    setTimeout(() => (copied.value = null), 2000)
   } catch {
-    copied.value = false
+    copied.value = null
   }
 }
 
 /** A large PNG with a quiet white border, ready to drop on a poster. */
-async function downloadPoster() {
-  const source = qrBox.value?.querySelector('canvas')
+function downloadPoster(q: RaffleQr) {
+  const source = qrBoxes.get(q.id)?.querySelector('canvas')
   if (!source) return
   const out = document.createElement('canvas')
   out.width = out.height = 1200
@@ -181,7 +211,7 @@ async function downloadPoster() {
   ctx.drawImage(source, 80, 80, 1040, 1040)
   const a = document.createElement('a')
   a.href = out.toDataURL('image/png')
-  a.download = 'raffle-signup-qr.png'
+  a.download = q.file
   a.click()
 }
 
