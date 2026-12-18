@@ -5,19 +5,32 @@
         <img src="/images/logo.png" alt="Novel Solar" width="325" height="92" class="h-14 w-auto mx-auto mb-8" >
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#E0533C] mb-3">{{ PARTY.name }}</p>
         <h1 class="text-3xl sm:text-4xl font-black text-[#0B1F6B] mb-3 text-balance">Win a prize at the party</h1>
-        <p v-if="ticket || open" class="text-slate-600 text-balance">
+        <p v-if="ticket || status === 'open'" class="text-slate-600 text-balance">
           Fill in your details to get your raffle number. Save the picture you are given and bring it on
           {{ PARTY.partyDate }}.
         </p>
       </header>
 
       <div
-        v-if="!ticket && !open"
+        v-if="!ticket && status === 'waiting'"
         class="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-blue-900/5 p-8 text-center flex flex-col gap-2"
       >
         <p class="text-lg font-black text-slate-900">The raffle opens at {{ RAFFLE_OPENS_LABEL }}</p>
         <p class="text-slate-500 text-balance">
           Come back to this page then and fill in your details to get your raffle number. This page opens by itself.
+        </p>
+      </div>
+
+      <div
+        v-else-if="!ticket && status === 'closed'"
+        class="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-blue-900/5 p-8 text-center flex flex-col gap-2"
+      >
+        <p class="text-lg font-black text-slate-900">The raffle is now closed</p>
+        <p class="text-slate-500 text-balance">
+          Registration closed at {{ RAFFLE_CLOSES_LABEL }}. Thank you for taking part.
+        </p>
+        <p class="text-sm text-slate-400 text-balance">
+          Already registered? Open this page on the phone you registered with to see your ticket.
         </p>
       </div>
 
@@ -145,9 +158,10 @@ import QrcodeVue from 'qrcode.vue'
 import { PARTY } from '#shared/party'
 import {
   RAFFLE_AFTER_SAVE_URL,
+  RAFFLE_CLOSES_LABEL,
   RAFFLE_OPENS_LABEL,
   RAFFLE_ROLES,
-  raffleOpen,
+  raffleStatus,
   raffleTicketLabel,   type RaffleRole,
   type RaffleTicket,
 } from '#shared/partyRaffle'
@@ -173,13 +187,13 @@ const qrHost = ref<HTMLElement | null>(null)
 // The server's clock is handed to the browser, so both render the same page; the
 // browser then ticks on its own and the form appears the moment the raffle opens.
 const now = useState('raffle-now', () => Date.now())
-const open = computed(() => raffleOpen(now.value))
+const status = computed(() => raffleStatus(now.value))
 let ticker: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
   now.value = Date.now()
   ticker = setInterval(() => {
     now.value = Date.now()
-    if (open.value) clearInterval(ticker)
+    if (status.value === 'closed') clearInterval(ticker)
   }, 5000)
 })
 onBeforeUnmount(() => clearInterval(ticker))

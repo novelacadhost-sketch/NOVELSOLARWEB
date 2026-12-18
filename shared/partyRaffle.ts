@@ -9,15 +9,20 @@ export const RAFFLE_EVENT = PARTY_EVENT
 export const RAFFLE_MAX = 1000
 
 /**
- * The form stays dormant until this moment, so numbers are handed out only once
- * the party is under way. Lagos time (UTC+1). Move it to open earlier or later.
+ * The form stays dormant until RAFFLE_OPENS_AT, so numbers are handed out only
+ * once the party is under way, and stops at RAFFLE_CLOSES_AT. Lagos time (UTC+1).
  */
 export const RAFFLE_OPENS_AT = '2026-12-19T13:00:00+01:00'
 export const RAFFLE_OPENS_LABEL = '1pm on Saturday 19 December'
+export const RAFFLE_CLOSES_AT = '2026-12-19T17:00:00+01:00'
+export const RAFFLE_CLOSES_LABEL = '5pm on Saturday 19 December'
 
-export function raffleOpen(now: Date | number = new Date()): boolean {
+export type RaffleStatus = 'waiting' | 'open' | 'closed'
+
+export function raffleStatus(now: Date | number = new Date()): RaffleStatus {
   const t = typeof now === 'number' ? now : now.getTime()
-  return t >= new Date(RAFFLE_OPENS_AT).getTime()
+  if (t < new Date(RAFFLE_OPENS_AT).getTime()) return 'waiting'
+  return t < new Date(RAFFLE_CLOSES_AT).getTime() ? 'open' : 'closed'
 }
 
 /**
