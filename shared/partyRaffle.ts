@@ -9,6 +9,18 @@ export const RAFFLE_EVENT = PARTY_EVENT
 export const RAFFLE_MAX = 1000
 
 /**
+ * The form stays dormant until this moment, so numbers are handed out only once
+ * the party is under way. Lagos time (UTC+1). Move it to open earlier or later.
+ */
+export const RAFFLE_OPENS_AT = '2026-12-19T13:00:00+01:00'
+export const RAFFLE_OPENS_LABEL = '1pm on Saturday 19 December'
+
+export function raffleOpen(now: Date | number = new Date()): boolean {
+  const t = typeof now === 'number' ? now : now.getTime()
+  return t >= new Date(RAFFLE_OPENS_AT).getTime()
+}
+
+/**
  * Where people are sent after saving their ticket, so the raffle brings visitors
  * to the main site. The utm tags let marketing see that traffic in analytics.
  */

@@ -5,14 +5,24 @@
         <img src="/images/logo.png" alt="Novel Solar" width="325" height="92" class="h-14 w-auto mx-auto mb-8" >
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#E0533C] mb-3">{{ PARTY.name }}</p>
         <h1 class="text-3xl sm:text-4xl font-black text-[#0B1F6B] mb-3 text-balance">Win a prize at the party</h1>
-        <p class="text-slate-600 text-balance">
+        <p v-if="ticket || open" class="text-slate-600 text-balance">
           Fill in your details to get your raffle number. Save the picture you are given and bring it on
           {{ PARTY.partyDate }}.
         </p>
       </header>
 
+      <div
+        v-if="!ticket && !open"
+        class="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-blue-900/5 p-8 text-center flex flex-col gap-2"
+      >
+        <p class="text-lg font-black text-slate-900">The raffle opens at {{ RAFFLE_OPENS_LABEL }}</p>
+        <p class="text-slate-500 text-balance">
+          Come back to this page then and fill in your details to get your raffle number. This page opens by itself.
+        </p>
+      </div>
+
       <form
-        v-if="!ticket"
+        v-else-if="!ticket"
         class="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-blue-900/5 p-6 sm:p-8 flex flex-col gap-6"
         @submit.prevent="submit"
       >
@@ -133,7 +143,14 @@
 <script setup lang="ts">
 import QrcodeVue from 'qrcode.vue'
 import { PARTY } from '#shared/party'
-import { RAFFLE_AFTER_SAVE_URL, RAFFLE_ROLES, raffleTicketLabel, type RaffleRole, type RaffleTicket } from '#shared/partyRaffle'
+import {
+  RAFFLE_AFTER_SAVE_URL,
+  RAFFLE_OPENS_LABEL,
+  RAFFLE_ROLES,
+  raffleOpen,
+  raffleTicketLabel,   type RaffleRole,
+  type RaffleTicket,
+} from '#shared/partyRaffle'
 
 /**
  * The party raffle sign-up, opened from the QR code on the poster. A page on its
@@ -153,7 +170,21 @@ const ticket = ref<RaffleTicket | null>(null)
 const picture = ref('')
 const qrHost = ref<HTMLElement | null>(null)
 
-const firstName = computed(() => ticket.value?.fullName.split(' ')[0] ?? '')
+// The server's clock is handed to the browser, so both render the same page; the
+// browser then ticks on its own and the form appears the moment the raffle opens.
+const now = useState('raffle-now', () => Date.now())
+const open = computed(() => raffleOpen(now.value))
+let ticker: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  now.value = Date.now()
+  ticker = setInterval(() => {
+    now.value = Date.now()
+    if (open.value) clearInterval(ticker)
+  }, 5000)
+})
+onBeforeUnmount(() => clearInterval(ticker))
+
+const firstName = computed(() => () => ticket.value?.fullName.split(' ')[0] ?? '')
 const verifyUrl = computed(() => (ticket.value ? `${window.location.origin}/raffle/verify/${ticket.value.token}` : ' '))
 
 function loadImage(src: string): Promise<HTMLImageElement> {

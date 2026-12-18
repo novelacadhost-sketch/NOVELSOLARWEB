@@ -1,4 +1,4 @@
-import { parseRaffleEntry } from '#shared/partyRaffle'
+import { RAFFLE_OPENS_LABEL, parseRaffleEntry, raffleOpen } from '#shared/partyRaffle'
 import { findExistingRaffleTicket, readRaffleTicket, registerRaffleTicket } from '../../utils/partyRaffle'
 import { RAFFLE_COOKIE, rememberRaffleTicket } from '../../utils/raffleCookie'
 
@@ -13,11 +13,21 @@ import { RAFFLE_COOKIE, rememberRaffleTicket } from '../../utils/raffleCookie'
  * asking again, in which case they get the same ticket back. A private tab or
  * another browser gets around the cookie; the phone-number rule still applies.
  *
+ * Dormant until RAFFLE_OPENS_AT: before then nobody gets a number, whatever the
+ * page shows, so an early scan of the poster's QR code cannot use up numbers.
+ *
  * `website` is a field real people never see; a bot that fills it in gets a
  * plausible answer and no ticket, so it learns nothing.
  */
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
+  if (!raffleOpen()) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: `The raffle opens at ${RAFFLE_OPENS_LABEL}. Please come back then.`,
+      data: { code: 'RAFFLE_NOT_OPEN' },
+    })
+  }
   const body = await readBody<Record<string, unknown>>(event)
   if (typeof body?.website === 'string' && body.website.trim()) return { ticket: null }
 
