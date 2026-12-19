@@ -14,8 +14,8 @@ export const RAFFLE_MAX = 1000
  */
 export const RAFFLE_OPENS_AT = '2026-12-19T13:00:00+01:00'
 export const RAFFLE_OPENS_LABEL = '1pm on Saturday 19 December'
-export const RAFFLE_CLOSES_AT = '2026-12-19T17:00:00+01:00'
-export const RAFFLE_CLOSES_LABEL = '5pm on Saturday 19 December'
+export const RAFFLE_CLOSES_AT = '2026-12-19T18:00:00+01:00'
+export const RAFFLE_CLOSES_LABEL = '6pm on Saturday 19 December'
 
 export type RaffleStatus = 'waiting' | 'open' | 'closed'
 
