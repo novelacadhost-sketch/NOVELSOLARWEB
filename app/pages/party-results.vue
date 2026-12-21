@@ -1,5 +1,6 @@
 <template>
-  <div v-if="state === 'denied'" class="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+  <PartyOver v-if="over" />
+  <div v-else-if="state === 'denied'" class="min-h-screen bg-slate-50 flex items-center justify-center px-4">
     <div class="max-w-md bg-white rounded-3xl border border-slate-200 p-8 text-center">
       <h1 class="text-xl font-black text-slate-900 mb-2">This link is not valid</h1>
       <p class="text-sm text-slate-500">Open the full results link exactly as you were sent it.</p>
@@ -9,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import type { PartyReportRow } from '#shared/party'
+import { partyOver, type PartyReportRow } from '#shared/party'
 import type { PartnerReportRow } from '#shared/partnerParty'
 
 /**
@@ -20,12 +21,14 @@ import type { PartnerReportRow } from '#shared/partnerParty'
 definePageMeta({ layout: false })
 useHead({ title: 'Party RSVP results', meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 
+const over = partyOver()
 const rsvps = ref<PartyReportRow[]>([])
 const partners = ref<PartnerReportRow[]>([])
 const state = ref<'loading' | 'ready' | 'denied'>('loading')
 const loadError = ref<string | null>(null)
 
 async function load() {
+  if (over) return
   const key = decodeURIComponent(window.location.hash.replace(/^#/, ''))
   if (!key) {
     rsvps.value = []

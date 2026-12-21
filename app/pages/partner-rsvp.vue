@@ -1,5 +1,6 @@
 <template>
-  <div class="min-h-screen bg-slate-50 py-10 sm:py-16 px-4">
+  <PartyOver v-if="over" />
+  <div v-else class="min-h-screen bg-slate-50 py-10 sm:py-16 px-4">
     <div class="max-w-xl mx-auto">
       <header class="text-center mb-8">
         <img src="/images/logo.png" alt="Novel Solar" width="325" height="92" class="h-14 w-auto mx-auto mb-8" >
@@ -138,7 +139,7 @@
 </template>
 
 <script setup lang="ts">
-import { PARTY, hourLabel } from '#shared/party'
+import { PARTY, hourLabel, partyOver } from '#shared/party'
 import { PARTNER_CLOSES_LABEL, parsePartnerRsvp, partnerRsvpClosed } from '#shared/partnerParty'
 
 /**
@@ -167,6 +168,7 @@ const busy = ref(false)
 const error = ref('')
 const done = ref(false)
 const firstName = ref('')
+const over = partyOver()
 const closed = ref(partnerRsvpClosed())
 
 const arriveHours = Array.from({ length: PARTY.endHour - PARTY.startHour }, (_, i) => PARTY.startHour + i)

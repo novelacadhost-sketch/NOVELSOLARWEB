@@ -1,3 +1,4 @@
+import { partyOver } from '#shared/party'
 import { isPartyResultsKey, listPartyRsvps } from '../../utils/partyRsvp'
 import { listPartnerRsvps } from '../../utils/partnerRsvp'
 
@@ -10,6 +11,7 @@ import { listPartnerRsvps } from '../../utils/partnerRsvp'
  */
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
+  if (partyOver()) throw createError({ statusCode: 410, statusMessage: 'This event has ended.' })
   if (!isPartyResultsKey(getHeader(event, 'x-results-key'))) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }

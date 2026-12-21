@@ -1,3 +1,4 @@
+import { partyOver } from '#shared/party'
 import { identifyPartyGuest, readPartyRsvp, rowToRsvp } from '../../utils/partyRsvp'
 
 /**
@@ -10,6 +11,7 @@ import { identifyPartyGuest, readPartyRsvp, rowToRsvp } from '../../utils/partyR
  */
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
+  if (partyOver()) throw createError({ statusCode: 410, statusMessage: 'This event has ended.' })
   const guest = await identifyPartyGuest(await readBody(event))
   const row = await readPartyRsvp(guest)
   return { firstName: guest.firstName, onBitrix: guest.kind === 'staff', rsvp: row ? rowToRsvp(row) : null }

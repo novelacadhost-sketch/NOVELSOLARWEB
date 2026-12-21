@@ -1,5 +1,6 @@
 <template>
-  <div class="bg-slate-50 min-h-[80vh] py-10 sm:py-16 px-4">
+  <PartyOver v-if="over" />
+  <div v-else class="bg-slate-50 min-h-[80vh] py-10 sm:py-16 px-4">
     <div class="max-w-xl mx-auto">
       <header class="text-center mb-8">
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#E0533C] mb-3">Staff only</p>
@@ -300,6 +301,7 @@ import {
   MAX_CHILDREN,
   PARTY,
   hourLabel,
+  partyOver,
   partyRsvpClosed,
   type Lane4Stay,
   type PartyRsvp,
@@ -377,6 +379,7 @@ const savedAt = ref<string | null>(null)
 const busy = ref(false)
 const error = ref('')
 const form = reactive<FormState>(blankForm())
+const over = partyOver()
 const closed = ref(partyRsvpClosed())
 // Set when the name is not on the Bitrix staff list: the name to offer "continue as".
 const notFound = ref<string | null>(null)

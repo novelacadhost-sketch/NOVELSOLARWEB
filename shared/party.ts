@@ -19,6 +19,15 @@ export const PARTY = {
   closesLabel: '12 noon on Friday 27 November',
 } as const
 
+// The event is finished from here (Lagos time): the public pages that read RSVPs back (name lookup, the HR link)
+// stop answering and the forms show an ended notice. Admin screens and the saved data are untouched.
+// Next year: change PARTY_EVENT, the dates above and this one, or move this into one date table.
+export const PARTY_OVER_AT = '2026-12-21T00:00:00+01:00'
+
+export function partyOver(now: Date = new Date()): boolean {
+  return now.getTime() >= new Date(PARTY_OVER_AT).getTime()
+}
+
 export function partyRsvpClosed(now: Date = new Date()): boolean {
   return now.getTime() >= new Date(PARTY.closesAt).getTime()
 }
