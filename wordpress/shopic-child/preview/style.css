@@ -1096,11 +1096,30 @@
 		padding: 1.125rem;
 	}
 
+	/* The theme boxes the coupon row in a 2px dashed border with 25/30px
+	   padding on phones (desktop has neither); inside the white cart card that
+	   reads as a second, unfinished box. */
+	.novel-preview.woocommerce-cart td.actions .coupon {
+		border: 0;
+		padding: 0;
+	}
+
 	.novel-preview.woocommerce-cart td.actions .coupon,
 	.novel-preview.woocommerce-cart td.actions .coupon input.input-text,
 	.novel-preview.woocommerce-cart td.actions .coupon button,
 	.novel-preview.woocommerce-cart td.actions button[name="update_cart"] {
 		width: 100%;
+	}
+}
+
+/* The WhatsApp bubble is fixed above the phone menu bar and sat on top of the
+   order total and the Proceed / Place order button when the page was scrolled
+   to its end. Spare room under the content lets the end of the page scroll
+   clear of both. */
+@media (max-width: 1024px) {
+	.novel-preview.woocommerce-cart .site-content,
+	.novel-preview.woocommerce-checkout .site-content {
+		padding-bottom: 6rem;
 	}
 }
 
