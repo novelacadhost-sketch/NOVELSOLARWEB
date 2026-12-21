@@ -65,9 +65,52 @@ function nsp_preview_active() {
 		return $active;
 	}
 
-	$active = nsp_preview_allowed() && ! empty( $_COOKIE[ NSP_PREVIEW_COOKIE ] );
+	$active = nsp_preview_public() || nsp_preview_staff();
 
 	return $active;
+}
+
+/**
+ * Has the storefront been switched on for everyone?
+ *
+ * One autoloaded option, `nsp_public`:
+ *   off     (default) staff-only preview, as before
+ *   on      every front-end visitor gets the new storefront
+ *   canary  only a request carrying ?nsp_canary=1 gets it, so the public
+ *           path can be tested as a logged-out visitor before anyone else
+ *           can see it
+ *
+ * Switch:  wp option update nsp_public on  && wp litespeed-purge all
+ * Back:    wp option update nsp_public off && wp litespeed-purge all
+ * The purge matters: pages already cached for guests keep the look they were
+ * built with (public cache TTL here is a week) until it is purged.
+ */
+function nsp_preview_public() {
+	static $public = null;
+
+	if ( null !== $public ) {
+		return $public;
+	}
+
+	$mode = get_option( 'nsp_public', 'off' );
+
+	if ( 'on' === $mode ) {
+		$public = true;
+	} elseif ( 'canary' === $mode ) {
+		$public = isset( $_GET['nsp_canary'] );
+	} else {
+		$public = false;
+	}
+
+	return $public;
+}
+
+/**
+ * A staff member who opted in with the cookie. Distinct from public mode: this
+ * is the only case that needs the badge and the no-cache headers.
+ */
+function nsp_preview_staff() {
+	return nsp_preview_allowed() && ! empty( $_COOKIE[ NSP_PREVIEW_COOKIE ] );
 }
 
 /**
@@ -113,7 +156,8 @@ function nsp_preview_handle_toggle() {
  */
 add_action( 'template_redirect', 'nsp_preview_no_cache', 0 );
 function nsp_preview_no_cache() {
-	if ( ! nsp_preview_active() ) {
+	// Public mode is the normal site and must stay cacheable.
+	if ( ! nsp_preview_active() || nsp_preview_public() ) {
 		return;
 	}
 
@@ -199,7 +243,8 @@ function nsp_preview_body_class( $classes ) {
  */
 add_action( 'wp_footer', 'nsp_preview_badge', 999 );
 function nsp_preview_badge() {
-	if ( ! nsp_preview_active() ) {
+	// Once the storefront is public there is nothing to warn staff about.
+	if ( ! nsp_preview_active() || nsp_preview_public() ) {
 		return;
 	}
 
