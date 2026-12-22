@@ -287,6 +287,9 @@ require_once __DIR__ . '/inc/ns-klaviyo.php';
 // novelsolar.com/raffledraw sends people to the party raffle form on the app.
 require_once __DIR__ . '/inc/ns-raffle.php';
 
+// Header search suggestions: title matches first, then description matches.
+require_once __DIR__ . '/inc/ns-search.php';
+
 // Bitrix24 call tracker snippet (public pages, not staff).
 require_once __DIR__ . '/inc/ns-bitrix-tracker.php';
 
