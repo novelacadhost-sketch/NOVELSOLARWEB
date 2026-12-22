@@ -4293,3 +4293,32 @@
 		transition: none;
 	}
 }
+
+/* Live search suggestions: the theme sizes the dropdown to the search box
+   (width:100%), and the header search is only ~200px wide on the one-row
+   layouts, so each result squeezed its title into ~60px. Give the list its own
+   width, anchored to the right edge under the box. */
+@media (min-width: 1025px) {
+	.novel-preview .site-search .ajax-search-result {
+		left: auto;
+		right: 0;
+		width: 440px;
+		max-width: calc(100vw - 32px);
+		padding: 4px 16px;
+		border-radius: 16px;
+		border: 1px solid #e5e7eb;
+		margin-top: 8px;
+	}
+
+	.novel-preview .site-search .product-item-search .product-link img {
+		width: 56px;
+		height: 56px;
+		object-fit: contain;
+		flex: 0 0 56px;
+	}
+
+	.novel-preview .site-search .product-item-search .product-title {
+		line-height: 1.35;
+		overflow-wrap: anywhere;
+	}
+}
