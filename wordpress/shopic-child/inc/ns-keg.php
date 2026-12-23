@@ -24,11 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Products that offer a keg: product id => keg price in naira.
- * 10641 = 5LITRES DISTILLED WATER (unbranded). Filterable so another product
+ * 10641 = 5LITRES DISTILLED WATER (unbranded), keg N1,000.
+ * 10639 = 25LITRES DISTILLED WATER, keg N7,000 (catalogue price of the 25L
+ * EMPTY BLACK KEG, product 11645). Filterable so another product
  * can be added without editing this file: add_filter( 'ns_keg_products', ... ).
  */
 function ns_keg_products() {
-	return (array) apply_filters( 'ns_keg_products', array( 10641 => 1000 ) );
+	return (array) apply_filters( 'ns_keg_products', array( 10641 => 1000, 10639 => 7000 ) );
 }
 
 /** Keg price for a product id, or 0 when the product does not offer one. */
@@ -63,7 +65,7 @@ function ns_keg_render_checkbox() {
 				);
 				?>
 				<span style="display:block;margin-top:2px;font-weight:400;font-size:13px;color:#64748b;">
-					<?php esc_html_e( 'Keg is not included. Leave this unticked if you will bring your own keg.', 'shopic-child' ); ?>
+					<?php esc_html_e( 'Keg is not included. Leave this unticked only if you will bring your own keg to collect from a store. Doorstep delivery must include a keg.', 'shopic-child' ); ?>
 				</span>
 			</span>
 		</label>
@@ -109,6 +111,55 @@ function ns_keg_apply_price( $cart ) {
 
 		$item['data']->set_price( (float) $base->get_price() + $keg );
 	}
+}
+
+// 3b. Checkout: bringing your own keg only works when you collect in store.
+// A delivery order has nobody to hand an empty keg to, so it must include one.
+add_action( 'woocommerce_after_checkout_validation', 'ns_keg_validate_checkout', 10, 2 );
+
+function ns_keg_pickup_method_ids() {
+	if ( class_exists( 'NSOB_Branches' ) && method_exists( 'NSOB_Branches', 'pickup_method_ids' ) ) {
+		return (array) NSOB_Branches::pickup_method_ids();
+	}
+
+	return array( 'local_pickup', 'pickup_location' );
+}
+
+function ns_keg_validate_checkout( $data, $errors ) {
+	if ( ! WC()->cart ) {
+		return;
+	}
+
+	// Names of the cart lines that offer a keg but were added without one.
+	$missing = array();
+	foreach ( WC()->cart->get_cart() as $item ) {
+		if ( ns_keg_price( $item['product_id'] ) && empty( $item['ns_keg'] ) ) {
+			$missing[] = $item['data']->get_name();
+		}
+	}
+
+	if ( ! $missing ) {
+		return;
+	}
+
+	// What the customer chose at checkout. Anything that is not a pickup method
+	// counts as delivery, including no method at all.
+	$chosen = isset( $data['shipping_method'] ) ? (array) $data['shipping_method'] : array();
+	foreach ( $chosen as $method ) {
+		$id = strtok( (string) $method, ':' );
+		if ( in_array( $id, ns_keg_pickup_method_ids(), true ) ) {
+			return;
+		}
+	}
+
+	$errors->add(
+		'ns_keg_required',
+		sprintf(
+			/* translators: %s: product names */
+			__( 'Doorstep delivery must include a keg. Please go back to the cart and add a keg to: %s. Bringing your own keg is only possible when you collect from a store.', 'shopic-child' ),
+			implode( ', ', array_unique( $missing ) )
+		)
+	);
 }
 
 // 4. Show it in the cart, mini cart and checkout.
