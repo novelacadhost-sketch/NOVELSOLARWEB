@@ -290,6 +290,9 @@ require_once __DIR__ . '/inc/ns-raffle.php';
 // Header search suggestions: title matches first, then description matches.
 require_once __DIR__ . '/inc/ns-search.php';
 
+// Optional keg add-on (checkbox) on the 5 litre distilled water.
+require_once __DIR__ . '/inc/ns-keg.php';
+
 // Bitrix24 call tracker snippet (public pages, not staff).
 require_once __DIR__ . '/inc/ns-bitrix-tracker.php';
 
