@@ -70,13 +70,32 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           # Pinned, not scanned: a scan at deploy time would trust whoever answers.
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          printf 'Host staging\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' \
+          # Give up on a dead connection in 30s instead of the system's ~2 minutes,
+          # so the retries in the next step fit in the job's time limit.
+          printf 'Host staging\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  ConnectTimeout 30\n  ServerAliveInterval 15\n  ServerAliveCountMax 4\n' \
             "$SSH_HOST" "$SSH_USER" "$SSH_PORT" > ~/.ssh/config
 
       - name: Upload and switch over
         run: |
-          scp release.tgz staging:"$APP_DIR/release.tgz"
-          ssh staging "APP_DIR='$APP_DIR' bash -s" <<'REMOTE'
+          # The Namecheap host sometimes does not answer SSH from a GitHub runner
+          # for a few minutes (two runs on 17 Dec 2026 timed out on port 21098
+          # with the build fine). Retry only when ssh/scp could not connect
+          # (exit 255); a real error in the remote script still fails at once.
+          retry() {
+            local attempt status
+            for attempt in 1 2 3 4; do
+              status=0
+              "$@" || status=$?
+              if [ "$status" -ne 255 ]; then return "$status"; fi
+              if [ "$attempt" -lt 4 ]; then
+                echo "::warning ::Could not reach $SSH_HOST:$SSH_PORT (attempt $attempt of 4), retrying in $((attempt * 30))s"
+                sleep $((attempt * 30))
+              fi
+            done
+            echo "::error ::$SSH_HOST:$SSH_PORT did not answer SSH after 4 attempts. Check the host is up and is not blocking GitHub's runner addresses."
+            return 255
+          }
+          cat > remote.sh <<'REMOTE'
           set -euo pipefail
           cd "$HOME/$APP_DIR"
           rm -rf .release && mkdir .release
@@ -92,6 +111,13 @@ jobs:
             cloudlinux-selector restart --json --interpreter nodejs --app-root "$APP_DIR" >/dev/null || true
           fi
           REMOTE
+          # Upload and switch as one unit, so a dropped connection mid-script
+          # starts again from the upload. remote.sh is reopened on each try.
+          deploy_once() {
+            scp release.tgz staging:"$APP_DIR/release.tgz" &&
+              ssh staging "APP_DIR='$APP_DIR' bash -s" < remote.sh
+          }
+          retry deploy_once
 
       - name: Check it answers
         run: |
