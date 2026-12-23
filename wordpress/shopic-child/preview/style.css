@@ -4322,3 +4322,20 @@
 		overflow-wrap: anywhere;
 	}
 }
+
+/* Keg checkbox (inc/ns-keg.php) sits inside form.cart, which is a single flex
+   row from 640px up, so the box squeezed the buy button. On forms that carry
+   it, use a grid: the keg box takes the full first row, quantity / buy /
+   wishlist keep their usual sizes on the row below. Phones already wrap. */
+@media (min-width: 640px) {
+	.novel-preview.single-product .summary form.cart:has(.ns-keg) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: stretch;
+	}
+
+	.novel-preview.single-product .summary form.cart .ns-keg {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+}
